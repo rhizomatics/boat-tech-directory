@@ -419,7 +419,9 @@ See [NMEA Wi-Fi Gateways](https://boat-tech-directory.rhizomatics.org.uk/downloa
 - [Safiery](https://safiery.com/marine-new/) - Digital switching, monitoring, Victron and NMEA integration.
 - [Scadys](https://go.scadys.io) - MDD400 TFT display for NMEA 2000, NMEA 0183 and Seatalk data, usable as ST60 replacements. Kickstarter project by cruising sailor.
 - [Vakaros](https://www.vakaros.com) - Racing oriented instruments. Instruction videos on [YouTube channel](https://www.youtube.com/@Safiery).
+- [Veethree](https://www.veethree.com/markets/marine/) -  CANBus (NMEA 2000, J1939 & CANopen) displays, gauges, sensors and senders.
 - [Veratron](https://veratron.com/pages/marine) - NMEA instruments, gateways and sensors, displays, including NMEA 2000 to BLE (Bluetooth Low Energy) interfacing.
+- [Wassp](https://wassp.com) - Multi-beam forward looking sonar, seabed mapping. Part of Furono.
 - [Wema](https://wema.co.uk) - NMEA instruments, gauges, bridges, analog to digital converters.
 
 #### Boat Integration and Remote Monitoring
@@ -431,6 +433,8 @@ See [NMEA Wi-Fi Gateways](https://boat-tech-directory.rhizomatics.org.uk/downloa
 - [Galvanic Works](https://galvanicworks.com) - Voice alert devices, crew pulse wristbands, mobile app for MOB, AIS collisions, anchor alarm, watch management, remote monitoring. Sailer owned company in Balearics, with English/French/Spanish/Italian/German language on-line shop.
 - [Hello Sailor](https://hello-sailor.co.uk) - LTE/SMS based remote boat monitoring, subscription-free.
 - [iNav4u](https://www.inav4u.com) - **Zora** integrated monitoring, navigation, dashboards.
+- [Iris Boat Cameras](https://www.boat-cameras.com) - Marine cameras, software, accessories.
+- [Lookout](https://www.getalookout.com) - Marine vision recognition, local AI.
 - [Maretron](https://www.maretron.com) - Integrated monitoring and visualization, NMEA bridges and sensors.
 - [Nautic Alert](https://nauticalert.com) - Remote GPS tracking, bilge and power monitoring.
 - [Navigation Laptops](https://navigationlaptops.com) - Laptops setup for navigation with instrument packages.
