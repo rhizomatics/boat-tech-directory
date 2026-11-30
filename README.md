@@ -559,6 +559,7 @@ See also [Open Source](#open-source-projects).
 - [NMEA Certification and Training](https://www.nmea.org/training.html) - Official NMEA organization courses.
 - [NMEA Conference and Expo](https://expo.nmea.org) - Annual vendor event in USA.
 - [Ocean Science Technology](https://www.oceansciencetechnology.com/suppliers/data-communication-systems/) - NMEA 0183 and 2000 tutorials.
+- [Radar Trainer](https://mkvakin.github.io/radar-trainer/) - Free browser game that teaches small-boat radar, from first power-up to collision avoidance and a night passage, on three simulated radar types. Open source, [GitHub project](https://github.com/mkvakin/radar-trainer).
 - [Seably](https://www.seably.com/explore/topics/electronics-2) - Electronics courses, including Actisense accreditation.
 - [SVB Technical Advice](https://www.youtube.com/@SVBteam/videos) - Advice and product reviews in English, French, German, Italian and Spanish.
 - [Toolbox Talks](https://boatingwiththebaileys.com/toolbox-talks/) - Instructional videos and articles on electrics, electronics and engines.
