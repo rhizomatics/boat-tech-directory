@@ -588,6 +588,8 @@ See also [Open Source](#open-source-projects).
 - [Service Centres](https://www.leopardcatamarans.com/uk/contact-us/service-centers) - Robertson and Caine global site.
 ### Moody
 - [Moody UK Spares](https://www.moody-yachts.co.uk/our-services/spares) - Post 2007 boats only.
+### General
+- [FitsMyBoat](https://www.fitsmyboat.com/) - Look up marine equipment by manufacturer part number and compare available retailer offers with a free account. Boat-model fitment coverage is still limited. Includes an [MCP server](https://www.fitsmyboat.com/docs/mcp) with affliate links.
 
 <!-- --8<-- [end:servicing] -->
 
