@@ -23,10 +23,11 @@ repos:
         stages: [manual]
   - repo: local
     hooks:
-      # Same command as CI (.github/workflows/publish.yml). The upstream hook hangs under prek.
+      # Same command as CI (.github/workflows/publish.yml). CI=true disables awesome-lint's
+      # ora spinner, which loops forever in prek's zero-width pty (columns=0 -> Infinity lines).
       - id: awesome-lint
         name: Awesome Lint
-        entry: npx --yes awesome-lint README.md
+        entry: env CI=true npx --yes awesome-lint README.md
         language: system
         files: ^README\.md$
         pass_filenames: false
