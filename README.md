@@ -564,6 +564,7 @@ See also [Open Source](#open-source-projects).
 - [Seably](https://www.seably.com/explore/topics/electronics-2) - Electronics courses, including Actisense accreditation.
 - [SVB Technical Advice](https://www.youtube.com/@SVBteam/videos) - Advice and product reviews in English, French, German, Italian and Spanish.
 - [Toolbox Talks](https://boatingwiththebaileys.com/toolbox-talks/) - Instructional videos and articles on electrics, electronics and engines.
+- [Virtual Sail Lab](https://virtualsaillab.com/) - Free browser-based 3D sailing simulator with a physics model of the boat: sail trim, guided lessons and timed challenges, from the Optimist to a cruiser. Computer, tablet and phone, in English, Spanish, Italian, German and French.
 - [Working with Bluetooth BLE on SignalK](https://signalk-einklabel.rhizomatics.org.uk/bluetooth) - Choosing an adapter, dealing with connection issues, bluetooth terminology and common issues. Including use of the BLE Manager added in 2026.
 
 <!-- --8<-- [end:education] -->
