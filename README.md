@@ -555,6 +555,7 @@ See also [Open Source](#open-source-projects).
 - [GPS NMEA 0183 Messaging Protocol 101](https://docs.arduino.cc/learn/communication/gps-nmea-data-101/) - Arduino tutorial with general applicability.
 - [Meco Training](https://www.mecotraining.com) - On-line marine electrics and electronics courses.
 - [Mr Lopez](https://www.mrlopezclasses.com) - Books and online classes on marine electrics, Spanish and English.
+- [Náutica Visual](https://nauticavisual.es/en) - On-line course for the Spanish recreational skipper licence (PER) with interactive 3D and 2D exercises on lights, buoyage, COLREGs and chart work. Free practice test with real exam questions without sign-up, and free lessons, mock exams and past papers with an account; paid plans for the full course. In Spanish, with explanations in several other languages.
 - [NavCraft COLREG Trainer](https://smartnavtools.com/colreg-trainer) - COLREG study app for iPhone, iPad, and Mac with interactive vessel lights, sound signals, night encounters, and mock exams.
 - [NMEA Certification and Training](https://www.nmea.org/training.html) - Official NMEA organization courses.
 - [NMEA Conference and Expo](https://expo.nmea.org) - Annual vendor event in USA.
