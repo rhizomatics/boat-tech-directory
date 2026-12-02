@@ -4,12 +4,13 @@ repos:
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
+      - id: check-yaml
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.3
     hooks:
       - id: codespell
         args:
-          - --ignore-words-list=hass,Technik
+          - --ignore-words-list=hass,Technik,essense  # essense: an npm scope
           - --skip="./.*,*.csv,*.json"
           - --quiet-level=2
         exclude_types: [csv, json]
@@ -36,3 +37,12 @@ repos:
         additional_dependencies: ["numbers-parser>=4.19", "openpyxl>=3.1"]
         always_run: true
         pass_filenames: false
+  - repo: https://github.com/sirosen/texthooks
+    rev: 1.0.0
+    hooks:
+      # Non-breaking and other irregular spaces break Markdown headings and YAML (hq policies/project_standards.md).
+      - id: fix-spaces
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

@@ -38,6 +38,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /site
+    versioning-strategy: increase-if-necessary
     schedule:
       interval: cron
       cronjob: "0 6 1,15 * *"
