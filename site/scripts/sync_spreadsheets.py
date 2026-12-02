@@ -23,7 +23,7 @@ Usage:
 import argparse
 import hashlib
 import json
-import subprocess
+import subprocess  # nosec B404 - only used to `git add` our own outputs
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -164,7 +164,7 @@ def main():
     if changed:
         LOCK.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n")
         if args.stage:
-            subprocess.run(["git", "add", *map(str, changed), str(LOCK)], check=True)
+            subprocess.run(["git", "add", *map(str, changed), str(LOCK)], check=True)  # nosec B603 B607
             log(f"staged {len(changed)} spreadsheet(s)")
     return 0
 
