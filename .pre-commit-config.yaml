@@ -14,11 +14,6 @@ repos:
           - --skip="./.*,*.csv,*.json"
           - --quiet-level=2
         exclude_types: [csv, json]
-  - repo: https://github.com/sindresorhus/awesome-lint
-    rev: 4f870abda373cfa18c67822c39ee29c451ae8a70  # manifest not in a release yet (post v2.3.0)
-    hooks:
-      - id: awesome-lint
-        files: ^README\.md$
   - repo: https://github.com/lycheeverse/lychee.git
     rev: lychee-v0.24.2
     hooks:
@@ -28,6 +23,13 @@ repos:
         stages: [manual]
   - repo: local
     hooks:
+      # Same command as CI (.github/workflows/publish.yml). The upstream hook hangs under prek.
+      - id: awesome-lint
+        name: Awesome Lint
+        entry: npx --yes awesome-lint README.md
+        language: system
+        files: ^README\.md$
+        pass_filenames: false
       # Converts the maintainer's Apple Numbers originals into site/spreadsheets/*.xlsx and
       # stages them. Sources only exist on the maintainer's Mac; elsewhere this is a no-op.
       - id: sync-spreadsheets
