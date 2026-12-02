@@ -14,8 +14,8 @@ repos:
           - --skip="./.*,*.csv,*.json"
           - --quiet-level=2
         exclude_types: [csv, json]
-  - repo: https://github.com/pengqun/pre-commit-hooks
-    rev: v1.1.0
+  - repo: https://github.com/sindresorhus/awesome-lint
+    rev: 4f870abda373cfa18c67822c39ee29c451ae8a70  # manifest not in a release yet (post v2.3.0)
     hooks:
       - id: awesome-lint
         files: ^README\.md$
