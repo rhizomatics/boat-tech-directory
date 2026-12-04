@@ -1,0 +1,49 @@
+name: Suggest a listing
+description: Suggest a project, product, site, blog or course for the directory
+title: "Suggest <name> for <section>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting something. One suggestion per issue, please. If you're happy with pull requests,
+        you can also edit `README.md` directly: see [contributing](https://boat-tech-directory.rhizomatics.org.uk/contributing/).
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      description: Where it fits best. Pick "Other" to suggest a new section.
+      options:
+        - Social - Blogs
+        - Social - Vlogs
+        - Social - Forums
+        - Charts and Data
+        - Open Source Projects
+        - Standards and Protocols
+        - Vendors - Hardware
+        - Vendors - Software
+        - Vendors - Consultants
+        - News
+        - Education
+        - Servicing and Spares
+        - Checklists and Templates
+        - Reference
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: entry
+    attributes:
+      label: Listing line
+      description: "In the list's format: `* [Name](link) - Description.` Keep the description to a sentence; say if it's free, open source or paid."
+      placeholder: "* [Name](https://example.com) - One sentence on what it does for boat owners."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Optional. Your connection to it (it's fine to suggest your own work), or a better place for it in the list.
+  - type: markdown
+    attributes:
+      value: |
+        Once it's listed, you're welcome to show the [directory badge](https://boat-tech-directory.rhizomatics.org.uk/contributing/#show-a-badge).
