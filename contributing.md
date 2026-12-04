@@ -15,7 +15,7 @@ Please ensure your pull request adheres to the following guidelines:
 
 ### Alternatives
 
-If you're not familiar or comfortable with making changes by pull request, then create a new [Issue](https://github.com/rhizomatics/boat-tech-directory/issues/new) on this repository with the information.
+If you're not familiar or comfortable with making changes by pull request, then use the [Suggest a listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form, which asks for the section and the line in the list's format.
 
 Thank you for your suggestions!
 
