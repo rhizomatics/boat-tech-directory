@@ -7,7 +7,7 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import { unified } from "@astrojs/markdown-remark";
 import rehypeEntryIds from "./src/rehype-entry-ids.mjs";
 import { sections } from "./sections.mjs";
-import { SIGNALK_GROUPS, signalkPageTitle } from "./src/signalk-categories.mjs";
+import { SIGNALK_GROUPS, SIGNALK_TOP, signalkPageTitle } from "./src/signalk-categories.mjs";
 import { copyFile, access, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -55,7 +55,7 @@ const llmsDetails = [
   "Each entry is a link with a one-line description, grouped by section and category. Each section is available as Markdown:",
   sectionLinks(sections).join("\n"),
   `For structured lookups, [directory.json](${site}/directory.json) lists every entry with its name, link, description, section and category.`,
-  `[signalk-plugins.json](${site}/signalk-plugins.json) lists every SignalK server plugin and webapp in the SignalK App Store, with its npm keywords, categories, version, publish date, SignalK Plugin Registry score and badges. It is refreshed weekly.`,
+  `[signalk-plugins.json](${site}/signalk-plugins.json) lists every SignalK server plugin and webapp in the SignalK App Store, with its npm keywords, categories, version, publish date, weekly and monthly npm downloads, GitHub stars, SignalK Plugin Registry score and badges, and the top 50 by weekly downloads. It is refreshed weekly.`,
 ].join("\n\n");
 
 plugins.push(
@@ -75,7 +75,7 @@ plugins.push(
 const sidebarLinks = (list) =>
   list.flatMap(({ label, slug, children = [] }) => [{ label, link: `/${slug}/` }, ...sidebarLinks(children)]);
 
-// Cuts the SignalK Plugins category pages, demoted to the end, off llms-full.txt.
+// Cuts the SignalK Plugins category and Top 50 pages, demoted to the end, off llms-full.txt.
 const trimLlmsFull = {
   name: "trim-llms-full",
   hooks: {
@@ -84,6 +84,8 @@ const trimLlmsFull = {
       const text = await readFile(path, "utf8");
       const starts = SIGNALK_GROUPS.map(({ name }) => text.indexOf(`\n# ${signalkPageTitle(name)}\n`)).filter((i) => i >= 0);
       if (starts.length !== SIGNALK_GROUPS.length) return; // pages missing (fetch failed), nothing to cut
+      const top = text.indexOf(`\n# ${signalkPageTitle(SIGNALK_TOP.name)}\n`);
+      if (top >= 0) starts.push(top);
       await writeFile(path, text.slice(0, Math.min(...starts)).trimEnd() + "\n");
     },
   },

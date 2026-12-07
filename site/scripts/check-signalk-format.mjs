@@ -20,14 +20,15 @@ const evilText = [
   "a | b", "x".repeat(1000), "\u0000<svg onload=alert(1)>",
 ];
 let bad = 0;
-const check = async (label, plugin) => {
-  const html = (await md.render(f.formatEntry(plugin))).code;
+const check = async (label, plugin, options) => {
+  const html = (await md.render(f.formatEntry(plugin, options))).code;
   // Real tags only (escaped text shows as &#x3C; and never matches "<").
   const problems = [];
   for (const [, tag, attrs] of html.matchAll(/<(\w+)([^>]*)>/g)) {
-    if (!["ul", "li", "a", "img", "em"].includes(tag)) problems.push(`tag <${tag}>`);
+    if (!["ul", "ol", "li", "a", "img", "em"].includes(tag)) problems.push(`tag <${tag}>`);
     for (const [, attr, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
-      if (!["href", "src", "alt", "width", "height"].includes(attr)) problems.push(`attr ${attr}`);
+      if (!["href", "src", "alt", "width", "height"].includes(attr) && !(tag === "ol" && attr === "start")) problems.push(`attr ${attr}`);
+      if (attr === "start" && !/^\d+$/.test(value)) problems.push(`start ${value}`);
       if (attr === "href" && !/^https?:\/\//.test(value)) problems.push(`href ${value}`);
       if (attr === "src" && !value.startsWith("../../images/icons/")) problems.push(`src ${value}`);
     }
@@ -39,6 +40,29 @@ const check = async (label, plugin) => {
 for (const u of evilUrls) await check(`url ${u}`, { ...base, sourceUrl: f.sourceUrl(u) });
 for (const t of evilText) await check(`desc ${t.slice(0, 40)}`, { ...base, description: t });
 for (const t of evilText) await check(`scope ${t.slice(0, 40)}`, { ...base, scope: t });
+// The leaderboard table: raw HTML, so every value must be HTML-escaped.
+const ranked = { ...base, publisher: "someone", categoryLinks: [{ name: "AIS", slug: "ais" }], downloads: { weekly: 1234, monthly: 5678 }, stars: 9, date: new Date("2026-12-01") };
+const checkTable = async (label, plugin) => {
+  const html = (await md.render(f.formatLeaderboard([plugin, ranked]))).code;
+  const problems = [];
+  for (const [, tag, attrs] of html.matchAll(/<(\w+)([^>]*)>/g)) {
+    if (!["table", "thead", "tbody", "tr", "th", "td", "a", "img", "br"].includes(tag)) problems.push(`tag <${tag}>`);
+    for (const [, attr, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
+      if (!["href", "src", "alt", "width", "height", "class", "id", "scope", "data-sort", "data-value", "data-sortable", "aria-sort"].includes(attr)) problems.push(`attr ${attr}`);
+      if (attr === "href" && !/^(?:https?:\/\/|\.\.\/[a-z0-9-]+\/$)/.test(value)) problems.push(`href ${value}`);
+      if (attr === "src" && !value.startsWith("../../images/icons/")) problems.push(`src ${value}`);
+    }
+    const stray = attrs.replace(/([\w-]+)="[^"]*"/g, "").replace(/\bdata-sortable\b/, "").trim();
+    if (stray) problems.push(`stray ${stray}`);
+  }
+  if ((html.match(/<tr\b/g) ?? []).length !== 3) problems.push("rows");
+  if (problems.length) { bad++; console.log("FAIL", label, problems.map(String), "\n", html); }
+};
+for (const t of evilText) await checkTable(`table category ${t.slice(0, 40)}`, { ...ranked, categoryLinks: [{ name: t, slug: "ais" }] });
+for (const u of evilUrls) await checkTable(`table category slug ${u}`, { ...ranked, categoryLinks: [{ name: "x", slug: u }] });
+for (const t of evilText) await checkTable(`table scope ${t.slice(0, 40)}`, { ...ranked, scope: t });
+for (const t of evilText) await checkTable(`table short name ${t.slice(0, 40)}`, { ...ranked, shortName: t });
+for (const u of evilUrls) await checkTable(`table url ${u}`, { ...ranked, sourceUrl: f.sourceUrl(u) });
 const expect = (label, actual, wanted) => {
   if (actual !== wanted) { bad++; console.log("FAIL", label, JSON.stringify(actual), "!==", JSON.stringify(wanted)); }
 };
@@ -51,6 +75,46 @@ for (const u of ["javascript:alert(1)", "JaVaScRiPt:alert(1)", " javascript:aler
   expect(`url ${u}`, f.sourceUrl(u), null);
 expect("url git+https", f.sourceUrl("git+https://github.com/a/b.git"), "https://github.com/a/b");
 expect("url ssh", f.sourceUrl("git@github.com:a/b.git"), "https://github.com/a/b");
+for (const n of ["1<script>", "12", -1, 1.5, NaN, Infinity, 2 ** 53, null, undefined, {}]) expect(`count ${String(n)}`, f.parseCount(n), undefined);
+expect("count 0", f.parseCount(0), 0);
+expect("count 4475", f.parseCount(4475), 4475);
+expect(
+  "category entry",
+  f.formatEntry(ranked).replace(/<img[^>]*>/, "ICON"),
+  "- ICON [x](https://www.npmjs.com/package/x) - d *(v1.0.0, updated 1 Dec 2026, score 50, 1,234 downloads/week, 9 stars)*",
+);
+for (const u of ["", "a b", "<x>", "a\"b", null, 42]) expect(`user ${u}`, f.parseUser(u), null);
+expect("user ok", f.parseUser("jey.b-1"), "jey.b-1");
+const table = f.formatLeaderboard([ranked, { ...ranked, version: "1.10.0", score: undefined }]);
+expect("table version sorts numerically", table.includes('data-value="000001.000010.000000"'), true);
+expect("table missing score sorts last", table.includes('<td data-value=""></td>'), true);
+expect("table text never in attributes", /data-value="[^"]*[^0-9.\-"]/.test(f.formatLeaderboard([{ ...ranked, description: "a b", scope: "s" }])), false);
+expect("bidi overrides dropped", f.escapeMarkdown("abc\u202Edcba\u2066x\u2069"), "abcdcbax");
+expect("table drops bidi", f.formatLeaderboard([{ ...ranked, shortName: "a\u202Eb" }]).includes("\u202E"), false);
+expect("table links categories", f.formatLeaderboard([ranked]).includes('<td><a href="../ais/">AIS</a></td>'), true);
+// Publishers: a user name that matches a scope stays a separate publisher.
+expect("publisher scope", f.publisherOf({ scope: "signalk", publisher: "someone" }), "@signalk");
+expect("publisher user", f.publisherOf({ scope: null, publisher: "signalk" }), "signalk");
+expect("publisher url scope", f.publisherUrl({ scope: "signalk" }), "https://www.npmjs.com/org/signalk");
+expect("publisher url user", f.publisherUrl({ scope: null, publisher: "tk" }), "https://www.npmjs.com/~tk");
+// The hero's publisher list: anything not exactly as the build writes it is dropped.
+const goodPublisher = { name: "@signalk", url: "https://www.npmjs.com/org/signalk", weekly: 10, packages: 2 };
+for (const evil of [
+  { name: "<script>alert(1)</script>" },
+  { name: "a b" },
+  { url: "javascript:alert(1)" },
+  { url: "https://evil.example/" },
+  { url: "https://www.npmjs.com/~a\"><script>" },
+  { url: "https://www.npmjs.com.evil.example/~a" },
+  { weekly: "10" },
+  { weekly: -1 },
+  { packages: 0 },
+  { packages: 1.5 },
+])
+  expect(`hero publisher ${JSON.stringify(evil)}`, f.safePublishers([{ ...goodPublisher, ...evil }], 5).length, 0);
+expect("hero publisher ok", JSON.stringify(f.safePublishers([{ ...goodPublisher, extra: "<x>" }, null, "x"], 5)), JSON.stringify([goodPublisher]));
+expect("hero publishers not a list", f.safePublishers({ name: "x" }, 5).length, 0);
+expect("table no blank lines", /\n\s*\n/.test(table), false);
 
 if (bad) {
   console.error(`signalk-format: ${bad} check(s) failed`);

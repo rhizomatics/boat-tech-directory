@@ -1,16 +1,64 @@
 ---
-// Overrides Starlight's PageTitle to add a hero promoting the SignalK plugin under the
-// home page title. The home page body is regenerated from README.md (scripts/sync-readme.mjs),
-// so the hero lives here rather than in the content.
+// Overrides Starlight's PageTitle to add a hero under the home page title. The home page body
+// is regenerated from README.md (scripts/sync-readme.mjs), so the heroes live here rather than
+// in the content.
 //
-// Only on the public site: the SignalK plugin build (`npm run build:signalk`, which sets
-// SIGNALK_PLUGIN_BUILD) *is* the plugin, so advertising it there would be pointless.
+// The heroes take turns: each visit shows the next one (a counter in localStorage), so a
+// returning visitor sees each in turn. Without JavaScript, or with storage blocked, the first
+// one shows. To add a hero, add its component to `heroes`.
+//
+// - LeaderboardHero: the SignalK plugin leaderboard, when its data was fetched.
+// - SignalkHero: the SignalK plugin, on the public site only: the SignalK plugin build
+//   (`npm run build:signalk`, which sets SIGNALK_PLUGIN_BUILD) *is* the plugin.
+// - ChecklistsHero: the example checklists and the online ones.
+//
+// Also adds the sorting for the SignalK plugin leaderboard's table on that page.
 import Default from "@astrojs/starlight/components/PageTitle.astro";
+import ChecklistsHero from "./ChecklistsHero.astro";
+import LeaderboardHero from "./LeaderboardHero.astro";
 import SignalkHero from "./SignalkHero.astro";
+import SortableTable from "./SortableTable.astro";
+import { SIGNALK_TOP } from "../signalk-categories.mjs";
+import { signalkTopPublishers } from "../signalk-leaders.mjs";
 
 const { id } = Astro.locals.starlightRoute;
-const showHero = (id === "" || id === "index") && process.env.SIGNALK_PLUGIN_BUILD !== "true";
+const isHome = id === "" || id === "index";
+const isLeaderboard = id === `signalk-plugins/${SIGNALK_TOP.slug}`;
+const heroes = isHome
+  ? [
+      signalkTopPublishers(1).length > 0 && LeaderboardHero,
+      process.env.SIGNALK_PLUGIN_BUILD !== "true" && SignalkHero,
+      ChecklistsHero,
+    ].filter(Boolean)
+  : [];
 ---
 
 <Default />
-{showHero && <SignalkHero />}
+{isLeaderboard && <SortableTable />}
+{
+  heroes.length > 0 && (
+    <div class="heroes" data-heroes>
+      {heroes.map((Hero, i) => (
+        <div data-hero hidden={i > 0}>
+          <Hero />
+        </div>
+      ))}
+    </div>
+  )
+}
+{
+  heroes.length > 1 && (
+    <script is:inline>
+      (() => {
+        const slides = document.querySelectorAll("[data-heroes] > [data-hero]");
+        let turn = 0;
+        try {
+          const last = localStorage.getItem("hero-turn");
+          turn = last === null ? 0 : (Number(last) + 1) % slides.length || 0;
+          localStorage.setItem("hero-turn", String(turn));
+        } catch {}
+        slides.forEach((slide, i) => (slide.hidden = i !== turn));
+      })();
+    </script>
+  )
+}

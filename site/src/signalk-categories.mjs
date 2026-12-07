@@ -37,6 +37,14 @@ export const SIGNALK_GROUPS = [
   { name: "Uncategorized", slug: "uncategorized", description: "Packages that don't declare an App Store category." },
 ];
 
+// The most downloaded packages, ranked: a page of its own beside the groups, not one of them.
+export const SIGNALK_TOP = {
+  name: "Top 50",
+  slug: "top-50",
+  count: 50,
+  description: "The 50 most downloaded plugins and webapps on npm last week, with downloads, stars and scores.",
+};
+
 // Page title for a group, phrased the way people search ("AIS SignalK Plugins"). Also used by
 // astro.config.mjs to find these pages in llms-full.txt.
 export const signalkPageTitle = (name) => `${name} SignalK Plugins`;
