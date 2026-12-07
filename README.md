@@ -75,7 +75,7 @@ Video channels from YouTube and elsewhere for boat tech projects.
 - [Gary Woodruff](https://www.youtube.com/@garrywoodruff960) - Boat projects and HowTo guides for boat electrics and electronics, focus on Lowrance equipment.
 - [L Matrix](https://www.youtube.com/@lmatrixcorpus) - Long term conversations with ChatGPT for big boat sail racing, from [The Mariner](https://csmthemariner.com)
 - [Out Chasing Stars](https://www.youtube.com/@OutChasingStars) - OpenCPN and general boat electrics, electronics.
-- [Pacific Yacht Systems](https://www.youtube.com/@PacificYachtSystems) - Last active in 2023, large back catalogue of instructional videos on marine electrics, electronics and networking.
+- [Pacific Yacht Systems](https://www.youtube.com/@PacificYachtSystems) - Newly active in 2026 after a break since 2023, frequent new videos plus a large back catalogue of instructional videos on marine electrics, electronics and networking.
 - [Raspberry4Sailing](https://www.youtube.com/@Sir-Real) - OpenPlotter, SignalK, KIP projects on Raspberry Pi.
 - [Smart Boat Innovations](https://www.youtube.com/@SmartBoatInnovations) - Raspberry Pi, HomeAssistant and SignalK boat projects.
 - [Surf n Turf](https://www.youtube.com/playlist?list=PLK_IzlFMWDRA) - Tutorials on OpenCPN and SignalK and general boat life.
@@ -604,7 +604,7 @@ These are openly shared spreadsheets and PDFs, specific to boats, however useful
 
 ### Checklists
 
-- [Bavaria Cruiser 36](https://boat-tech-directory.rhizomatics.org.uk/downloads/example-checklists/) - 2011, British flagged. Before/after sailing, heavy weather, storm prep, laying up and haul-out, as printable PDFs and a spreadsheet.
+- [Bavaria Cruiser 36](https://boat-tech-directory.rhizomatics.org.uk/downloads/example-checklists/) - British flagged, Farr design. Before/after sailing, heavy weather, storm prep, laying up and haul-out, as printable PDFs and a spreadsheet.
 - [Caladh](https://www.thesailingnomads.com/blog/pre-and-post-sailing-checklists/) - 1990 Victoria 34, British flagged. Pre and post sailing checklists.
 - [Lille Ø](https://handbook.lille-oe.de/checklists/01_before_sailing/) - 1979 Amigo 40, German Flagged. Anchoring, before/after sailing, mast stepping etc plus boat documentation.
 - [Sailing Weather Passage Brief](https://sailing-weather.com/passage-brief/) - Free browser tool for recording checked marine products, UTC timings, constraints and open questions, with TXT/PDF export and optional local drafts/trip records. Russian server, 9 languages including English, French and Spanish.
