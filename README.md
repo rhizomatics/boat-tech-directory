@@ -144,6 +144,7 @@ Software projects for boats, with recent commits as of 2026. See also the [ESP32
 - [Marine Chart Viewer](https://github.com/wholybee/chartplotter) - QT6 based chart plotter for Windows, Linux and macOS. Displays ENC and CM93 charts and GSHHG basemap.
 - [MarineYachtRadar](https://github.com/MarineYachtRadar) - *MaYaRa* server, display, OpenCPN and SignalK integration as open alternative to commercial radar processing.
 - [Marinux](https://marinux.tuxfamily.org) - *Muplex* NMEA multiplexer, *Xinutop* marine Linux distro, *OSD Depth* echo-sounder display.
+- [Navigate Core](https://github.com/digitalimpresys/Navigate-Core) - Chartplotter app with offline charts, NMEA2000 instrumentation, AIS support, LoRa integration and camera integration with object recognition. Italian.
 - [OpenCPN](https://opencpn.org) - Chart Plotter for macOS, Windows, Linux, Raspi and Android.
 - [Open Marine Systems](https://github.com/OpenMarineSystems) - Home Assistant add-ons for navigation and anchor watch, installed via HACS.
 - [Open Boat Projects](https://open-boat-projects.org/en/) - DIY hardware and open source projects, English and German.
