@@ -1,0 +1,129 @@
+---
+// Home page hero for the checklists: the example set built by ../../scripts/build-spreadsheets.mjs
+// (a spreadsheet and printable PDFs, so it works offline too) and the online checklists listed in
+// the Checklists and Templates section. One of the heroes ./PageTitle.astro takes turns with.
+import { Icon } from "@astrojs/starlight/components";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const points = [
+  {
+    icon: "document",
+    title: "Printable PDFs",
+    text: "One page per checklist, ready to print and keep aboard, or the whole set in one file.",
+    links: [
+      { href: `${base}/downloads/example-checklists/`, label: "Each checklist" },
+      { href: `${base}/downloads/example-checklists.pdf`, label: "All in one PDF" },
+    ],
+  },
+  {
+    icon: "pencil",
+    title: "Make them your own",
+    text: "Every task in one Excel spreadsheet, with a column per checklist, to edit for your own boat.",
+    links: [{ href: `${base}/downloads/example-checklists.xlsx`, label: "Download the spreadsheet" }],
+  },
+  {
+    icon: "open-book",
+    title: "More from other sailors",
+    text: "Checklists, handbooks and apps that other boat owners share online.",
+    links: [{ href: `${base}/checklists/`, label: "Browse checklists" }],
+  },
+] as const;
+---
+
+<section class="checklists-hero not-content" aria-labelledby="checklists-hero-title">
+  <p class="eyebrow">Checklists</p>
+  <h2 id="checklists-hero-title">Checklists for every stage of the season</h2>
+  <p class="lede">
+    A full set of example checklists from a 2011 Bavaria Cruiser 36: before and after sailing, heavy weather
+    and storm prep, engine service, laying up, haul-out and splashing. A starting point or a cross-check for
+    your own, and they work with no connection once downloaded.
+  </p>
+  <ul class="points">
+    {
+      points.map(({ icon, title, text, links }) => (
+        <li>
+          <Icon name={icon} size="1rem" class="point-icon" />
+          <div>
+            <strong>{title}</strong>
+            <span>{text}</span>
+            <div class="links">
+              {links.map(({ href, label }) => (
+                <a href={href}>{label}</a>
+              ))}
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .checklists-hero {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: 0.5rem;
+    background:
+      linear-gradient(135deg, var(--sl-color-accent-low), transparent 70%),
+      var(--sl-color-bg-nav);
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+  }
+  .eyebrow {
+    margin: 0;
+    font-size: var(--sl-text-2xs, 0.6875rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-text-accent);
+  }
+  h2 {
+    margin: 0.125rem 0 0.25rem;
+    font-size: var(--sl-text-base);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .lede {
+    margin: 0;
+    max-width: 48rem;
+    color: var(--sl-color-gray-2);
+  }
+  .points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .points li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .points :global(.point-icon) {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    color: var(--sl-color-text-accent);
+  }
+  .points strong {
+    display: block;
+    color: var(--sl-color-white);
+  }
+  .points span {
+    display: block;
+    color: var(--sl-color-gray-2);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin-top: 0.25rem;
+  }
+  .links a {
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+</style>

@@ -35,17 +35,34 @@ export function parseDate(value) {
 
 export const parseScore = (value) => (typeof value === "number" && Number.isFinite(value) ? Math.round(value) : undefined);
 
-// Escape everything that could start Markdown syntax or HTML in a line of free text, and
-// collapse whitespace and control characters so it can't start a new block. Capped in length.
-export function escapeMarkdown(text) {
-  let flat = String(text).replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim();
-  if (flat.length > MAX_DESCRIPTION) flat = `${flat.slice(0, MAX_DESCRIPTION - 1).trimEnd()}…`;
-  return flat.replace(/[\\`*_[\]<>|#&~!]/g, "\\$&");
+// A download or star count: a non-negative integer, or undefined.
+export const parseCount = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : undefined);
+
+const countFormat = new Intl.NumberFormat("en-GB");
+export const formatCount = (n) => countFormat.format(n);
+
+// One line of free text: control characters and runs of whitespace collapsed to a space, so
+// it can't start a new Markdown or HTML block, and bidirectional overrides and isolates
+// dropped, so it can't visually reorder the text around it. Capped in length.
+function flatText(text, max = MAX_DESCRIPTION) {
+  const flat = String(text)
+    .replace(/[\u202A-\u202E\u2066-\u2069]/g, "")
+    .replace(/\p{Cc}/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
 }
+
+// Escape everything that could start Markdown syntax or HTML in a line of free text.
+export const escapeMarkdown = (text) => flatText(text).replace(/[\\`*_[\]<>|#&~!]/g, "\\$&");
 
 // The App Store's own keywords are shown as `webapp` and `categories` instead.
 const STRUCTURAL_KEYWORDS = new Set(["signalk-node-server-plugin", "signalk-webapp", "signalk-embeddable-webapp"]);
 const KEYWORD = /^[a-z0-9][a-z0-9 .+#-]{0,39}$/;
+// npm user names, for a package's publisher.
+const NPM_USER = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
+
+export const parseUser = (name) => (typeof name === "string" && NPM_USER.test(name) ? name : null);
 
 // An npm package's keywords, reduced to short lowercase tokens, for agents and structured data
 // in place of free-text descriptions (see build-signalk-plugins.mjs).
@@ -94,10 +111,11 @@ export const formatDate = (date) => dateFormat.format(date);
 /**
  * @param {{ name: string, shortName: string, scope: string | null, description: string,
  *   version: string, date: Date | null, webapp: boolean, score?: number,
+ *   downloads?: { weekly: number, monthly?: number } | null, stars?: number,
  *   sourceUrl: string | null }} plugin  already validated by the caller (see parseName etc.)
  */
 export function formatEntry(plugin) {
-  const { name, shortName, scope, description, version, date, webapp, score, sourceUrl: source } = plugin;
+  const { name, shortName, scope, description, version, date, webapp, score, downloads, stars, sourceUrl: source } = plugin;
   // NPM_NAME leaves nothing to encode; the scope's "@" is valid in a URL path.
   const npmUrl = `https://www.npmjs.com/package/${name}`;
   const facts = [
@@ -105,6 +123,8 @@ export function formatEntry(plugin) {
     `v${version}`,
     date ? `updated ${formatDate(date)}` : null,
     score === undefined ? "not yet scored" : `score ${score}`,
+    downloads ? `${formatCount(downloads.weekly)} downloads/week` : null,
+    stars === undefined ? null : `${formatCount(stars)} ${stars === 1 ? "star" : "stars"}`,
   ].filter(Boolean);
   const text = description ? ` - ${escapeMarkdown(description)}` : "";
   const publisher = scope ? ` Published by ${escapeMarkdown(scope)}.` : "";
@@ -115,4 +135,102 @@ export function formatEntry(plugin) {
     link = ` <a href="${escapeHtml(source)}">${content}</a>`;
   }
   return `- ${icon("npm.svg", "")} [${escapeMarkdown(shortName)}](${npmUrl})${text} *(${facts.join(", ")})*${publisher}${link}`;
+}
+
+// Who publishes a package: its npm scope ("@signalk"), or for an unscoped one, the npm user
+// who published it ("tkurki"). The "@" keeps them apart: anyone can register a user name, and
+// one that matches an organisation's scope mustn't be counted as that organisation.
+export const publisherOf = (plugin) => (plugin.scope ? `@${plugin.scope}` : (plugin.publisher ?? null));
+
+// npm's page for a publisher. Both forms are validated (NPM_NAME, NPM_USER), so URL-safe.
+export const publisherUrl = (plugin) =>
+  plugin.scope ? `https://www.npmjs.com/org/${plugin.scope}` : plugin.publisher ? `https://www.npmjs.com/~${plugin.publisher}` : null;
+
+// Publisher totals as read back from the generated JSON by the home page hero: re-checked
+// here rather than trusted, so a bad value is dropped, never rendered.
+const PUBLISHER = /^(?:@[a-z0-9][a-z0-9._~-]*|[a-z0-9][a-z0-9._-]{0,63})$/i;
+export function safePublishers(list, count) {
+  return (Array.isArray(list) ? list : [])
+    .filter(
+      (p) =>
+        typeof p?.name === "string" &&
+        PUBLISHER.test(p.name) &&
+        typeof p.url === "string" &&
+        /^https:\/\/www\.npmjs\.com\/(?:org\/|~)[a-z0-9._~-]+$/i.test(p.url) &&
+        parseCount(p.weekly) !== undefined &&
+        parseCount(p.packages) > 0,
+    )
+    .slice(0, count)
+    .map(({ name, url, weekly, packages }) => ({ name, url, weekly, packages }));
+}
+
+// Sorts a version as numbers, major then minor then patch ("2.10.0" after "2.9.1").
+const versionKey = (version) =>
+  version
+    .split(/[-+]/)[0]
+    .split(".")
+    .map((n) => n.padStart(6, "0"))
+    .join(".");
+
+// The leaderboard's columns, the figures together and the descriptors last: heading, the direction it sorts in first (busiest, newest and
+// highest first; names A-Z), and the cell for a plugin: its HTML and, for columns that don't
+// sort by their text, the value they sort by (numbers as numbers, anything else as text).
+// Empty cells sort last either way. Free text is only ever cell content, never an attribute.
+const LEADERBOARD_COLUMNS = [
+  ["#", "asc", (p, rank) => [String(rank), rank]],
+  [
+    "Name",
+    "asc",
+    (p) => {
+      let source = "";
+      if (p.sourceUrl) {
+        const host = faviconFor(p.sourceUrl);
+        source = ` <a href="${escapeHtml(p.sourceUrl)}">${host ? icon(host.icon, `Source on ${host.site}`) : "Source"}</a>`;
+      }
+      // NPM_NAME leaves nothing to encode in the URL.
+      return [`<a href="https://www.npmjs.com/package/${p.name}">${escapeHtml(flatText(p.shortName))}</a>${source}`];
+    },
+  ],
+  ["Downloads/week", "desc", (p) => [formatCount(p.downloads.weekly), p.downloads.weekly]],
+  ["Downloads/month", "desc", (p) => [p.downloads.monthly === undefined ? "" : formatCount(p.downloads.monthly), p.downloads.monthly ?? ""]],
+  ["Score", "desc", (p) => (p.score === undefined ? ["", ""] : [String(p.score), p.score])],
+  ["Stars", "desc", (p) => (p.stars === undefined ? ["", ""] : [formatCount(p.stars), p.stars])],
+  ["Version", "desc", (p) => [escapeHtml(p.version), versionKey(p.version)]],
+  ["Released", "desc", (p) => (p.date ? [formatDate(p.date), p.date.toISOString().slice(0, 10)] : ["", ""])],
+  [
+    "Category",
+    "asc",
+    // App Store categories, linked to their pages beside this one. Names and slugs are the
+    // site's own (signalk-categories.mjs), not npm's, but checked and escaped all the same.
+    (p) => [
+      (p.categoryLinks ?? [])
+        .filter(({ slug }) => /^[a-z0-9-]+$/.test(slug))
+        .map(({ name, slug }) => `<a href="../${slug}/">${escapeHtml(flatText(name))}</a>`)
+        .join(", "),
+    ],
+  ],
+  ["Publisher", "asc", (p) => [escapeHtml(flatText(publisherOf(p) ?? ""))]],
+];
+
+/**
+ * The SignalK plugin leaderboard as an HTML table, its rows in rank order; sorted in the
+ * browser by components/SortableTable.astro. Raw HTML in Markdown isn't parsed as Markdown,
+ * so every value is HTML-escaped (and the table has no blank lines, which would end it).
+ * @param {Array<{ name: string, shortName: string, scope: string | null, publisher?: string | null,
+ *   categoryLinks: Array<{ name: string, slug: string }>, version: string, date: Date | null,
+ *   score?: number, stars?: number, downloads: { weekly: number, monthly?: number },
+ *   sourceUrl: string | null }>} plugins
+ */
+export function formatLeaderboard(plugins) {
+  const head = LEADERBOARD_COLUMNS.map(
+    ([label, sort], i) => `<th scope="col" data-sort="${sort}"${i === 0 ? ' aria-sort="ascending"' : ""}>${escapeHtml(label).replace("/", "/<br>")}</th>`,
+  ).join("");
+  const rows = plugins.map((plugin, i) => {
+    const cells = LEADERBOARD_COLUMNS.map(([, , cell]) => {
+      const [html, value] = cell(plugin, i + 1);
+      return value === undefined ? `<td>${html}</td>` : `<td data-value="${escapeHtml(value)}">${html}</td>`;
+    }).join("");
+    return `<tr id="rank-${i + 1}">${cells}</tr>`;
+  });
+  return [`<table class="leaderboard" data-sortable>`, `<thead><tr>${head}</tr></thead>`, "<tbody>", ...rows, "</tbody>", "</table>"].join("\n");
 }

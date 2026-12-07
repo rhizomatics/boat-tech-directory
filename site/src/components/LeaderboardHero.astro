@@ -1,0 +1,109 @@
+---
+// Home page hero announcing the SignalK plugin leaderboard (the Top 50 page written by
+// ../../scripts/build-signalk-plugins.mjs), with the top six publishers by downloads across
+// all their plugins. One of the home page heroes that ./PageTitle.astro takes turns with, and
+// only when there are publishers to show.
+//
+// Publisher names are npm scopes and user names, already validated by that script; Astro
+// escapes them as text.
+import { Icon } from "@astrojs/starlight/components";
+import { SIGNALK_TOP } from "../signalk-categories.mjs";
+import { signalkTopPublishers } from "../signalk-leaders.mjs";
+
+const publishers = signalkTopPublishers(6);
+const count = new Intl.NumberFormat("en-GB");
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const href = `${base}/signalk-plugins/${SIGNALK_TOP.slug}/`;
+---
+
+<section class="leaderboard-hero not-content" aria-labelledby="leaderboard-hero-title">
+  <p class="eyebrow">New: SignalK plugin leaderboard</p>
+  <h2 id="leaderboard-hero-title">The {SIGNALK_TOP.count} most downloaded SignalK plugins</h2>
+  <p class="lede">
+    The SignalK App Store's plugins and webapps, ranked by last week's npm downloads, with GitHub stars
+    and SignalK Plugin Registry scores. Rebuilt every week. The top publishers, across all their plugins:
+  </p>
+  <ol class="leaders">
+    {
+      publishers.map((p) => (
+        <li>
+          <a href={p.url}>{p.name}</a>
+          <span class="stats">
+            {count.format(p.weekly)} downloads/week, {p.packages} {p.packages === 1 ? "plugin" : "plugins"}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  <a class="cta" href={href}>
+    See the full leaderboard
+    <Icon name="right-arrow" size="1rem" />
+  </a>
+</section>
+
+<style>
+  .leaderboard-hero {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: 0.5rem;
+    background:
+      linear-gradient(135deg, var(--sl-color-accent-low), transparent 70%),
+      var(--sl-color-bg-nav);
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+  }
+  .eyebrow {
+    margin: 0;
+    font-size: var(--sl-text-2xs, 0.6875rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-text-accent);
+  }
+  h2 {
+    margin: 0.125rem 0 0.25rem;
+    font-size: var(--sl-text-base);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .lede {
+    margin: 0;
+    max-width: 48rem;
+    color: var(--sl-color-gray-2);
+  }
+  .leaders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.25rem 1rem;
+    margin: 0.75rem 0 0;
+    padding-inline-start: 1.25rem;
+  }
+  .leaders li::marker {
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+  .leaders a {
+    color: var(--sl-color-white);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .leaders a:hover {
+    text-decoration: underline;
+  }
+  .stats {
+    display: block;
+    color: var(--sl-color-gray-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .cta {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    margin-top: 0.75rem;
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+</style>
