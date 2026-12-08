@@ -110,7 +110,7 @@ async function liveDownloads(names) {
     requests.push({ url: DOWNLOADS_URL + batch.join(","), read: (body) => (batch.length === 1 ? { [batch[0]]: body } : body) });
   }
   for (const name of names.filter((n) => n.startsWith("@"))) {
-    requests.push({ url: DOWNLOADS_URL + name.replace("/", "%2F"), read: (body) => ({ [name]: body }) });
+    requests.push({ url: DOWNLOADS_URL + name.replaceAll("/", "%2F"), read: (body) => ({ [name]: body }) });
   }
   const live = new Map();
   for (const [i, { url, read }] of requests.entries()) {
@@ -137,7 +137,7 @@ async function serverBundled(appStore) {
   const bundled = new Set();
   const queue = [SERVER_PACKAGE];
   while (queue.length) {
-    const manifest = await fetchJson(`${PACKAGE_URL}${queue.shift().replace("/", "%2F")}/latest`);
+    const manifest = await fetchJson(`${PACKAGE_URL}${queue.shift().replaceAll("/", "%2F")}/latest`);
     for (const deps of [manifest?.dependencies, manifest?.optionalDependencies]) {
       for (const dep of Object.keys(deps && typeof deps === "object" ? deps : {})) {
         if (appStore.has(dep) && !bundled.has(dep)) {
