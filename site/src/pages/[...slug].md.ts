@@ -4,6 +4,7 @@
 // llms.txt/llms-full.txt (see astro.config.mjs) which agents use for the whole corpus.
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
+import { withoutPluginLists } from "../agent-safe.mjs";
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const docs = await getCollection("docs");
@@ -26,7 +27,9 @@ export const GET: APIRoute = async ({ props }) => {
     "",
   ].join("\n");
 
-  return new Response(`${frontmatter}\n${entry.body ?? ""}`, {
+  // What's New lists npm package descriptions for people, not agents (see ../agent-safe.mjs).
+  const body = entry.id === "whats-new" ? withoutPluginLists(entry.body ?? "") : (entry.body ?? "");
+  return new Response(`${frontmatter}\n${body}`, {
     headers: { "content-type": "text/markdown; charset=utf-8" },
   });
 };

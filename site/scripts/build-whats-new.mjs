@@ -36,6 +36,7 @@ import { extractEntries, isDirectoryPage } from "../src/directory-entries.mjs";
 import { sections } from "../sections.mjs";
 import { CATEGORIES, SIGNALK_GROUPS, SIGNALK_NEW } from "../src/signalk-categories.mjs";
 import { formatNewPlugin, parseCount } from "../src/signalk-format.mjs";
+import { SIGNALK_HEADING } from "../src/agent-safe.mjs";
 
 const siteDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoDir = resolve(siteDir, "..");
@@ -218,7 +219,6 @@ function newPlugins() {
 
 // Each month: the directory's sections in site order, then new SignalK plugins, then the site's
 // own news. Newest first within each.
-const SIGNALK_HEADING = "SignalK Plugins";
 const SITE_HEADING = "Boat Tech Directory";
 const sectionOrder = sections.map((section) => section.slug);
 const sectionLabel = new Map(sections.map((section) => [section.slug, section.label]));
