@@ -1,0 +1,150 @@
+---
+// Home page hero for keeping up: the What's New page and the two RSS feeds, with the last 30
+// days' counts from generated/whats-new.json (written by ../../scripts/build-whats-new.mjs).
+// One of the heroes ./PageTitle.astro takes turns with, and only when those counts exist.
+//
+// The feeds are on the public site only, so their links are absolute: from the SignalK plugin's
+// offline copy they still reach the live feeds.
+import { Icon } from "@astrojs/starlight/components";
+import { SIGNALK_NEW } from "../signalk-categories.mjs";
+import { whatsNewCounts } from "../whats-new-counts.mjs";
+
+const site = "https://boat-tech-directory.rhizomatics.org.uk";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const counts = whatsNewCounts();
+const count = new Intl.NumberFormat("en-GB");
+const plural = (n: number, one: string, many: string) => `${count.format(n)} ${n === 1 ? one : many}`;
+const summary = counts
+  ? [
+      counts.entries > 0 && plural(counts.entries, "new link in the directory", "new links in the directory"),
+      counts.plugins > 0 && plural(counts.plugins, "new SignalK plugin", "new SignalK plugins"),
+      counts.news > 0 && plural(counts.news, "change to the site", "changes to the site"),
+    ].filter(Boolean)
+  : [];
+const points = [
+  {
+    icon: "star",
+    title: "What's New",
+    text: "Each month's new links by section, the busiest new SignalK plugins, and new site features.",
+    href: `${base}/whats-new/`,
+    label: "See what's new",
+  },
+  {
+    icon: "rss",
+    title: "Directory feed",
+    text: "New links and site news in your feed reader, as they're added.",
+    href: `${site}/rss.xml`,
+    label: "Subscribe",
+  },
+  {
+    icon: "rss",
+    title: "New SignalK plugins feed",
+    text: "Every plugin and webapp new to the App Store, across all categories.",
+    href: `${site}/signalk-plugins-new.xml`,
+    label: "Subscribe",
+  },
+] as const;
+---
+
+<section class="whats-new-hero not-content" aria-labelledby="whats-new-hero-title">
+  <p class="eyebrow">Keep up</p>
+  <h2 id="whats-new-hero-title">What's new in boat tech</h2>
+  <p class="lede">
+    {
+      summary.length > 0 && (
+        <>
+          In the last {counts!.days} days: {summary.join(", ").replace(/, ([^,]*)$/, " and $1")}.{" "}
+        </>
+      )
+    }
+    It's all gathered by month on one page, and in RSS feeds for your feed reader. See every new plugin on{" "}
+    <a href={`${base}/signalk-plugins/${SIGNALK_NEW.slug}/`}>New Plugins</a>.
+  </p>
+  <ul class="points">
+    {
+      points.map(({ icon, title, text, href, label }) => (
+        <li>
+          <Icon name={icon} size="1rem" class="point-icon" />
+          <div>
+            <strong>{title}</strong>
+            <span>{text}</span>
+            <a class="link" href={href}>
+              {label}
+            </a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .whats-new-hero {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: 0.5rem;
+    background:
+      linear-gradient(135deg, var(--sl-color-accent-low), transparent 70%),
+      var(--sl-color-bg-nav);
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+  }
+  .eyebrow {
+    margin: 0;
+    font-size: var(--sl-text-2xs, 0.6875rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-text-accent);
+  }
+  h2 {
+    margin: 0.125rem 0 0.25rem;
+    font-size: var(--sl-text-base);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .lede {
+    margin: 0;
+    max-width: 48rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lede a {
+    color: var(--sl-color-text-accent);
+  }
+  .points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .points li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .points :global(.point-icon) {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    color: var(--sl-color-text-accent);
+  }
+  .points strong,
+  .points span {
+    display: block;
+  }
+  .points strong {
+    color: var(--sl-color-white);
+  }
+  .points span {
+    color: var(--sl-color-gray-2);
+  }
+  .link {
+    display: inline-block;
+    margin-top: 0.25rem;
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+</style>

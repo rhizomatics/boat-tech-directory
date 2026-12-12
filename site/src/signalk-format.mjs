@@ -140,6 +140,30 @@ export function formatEntry(plugin) {
   return `- ${icon("npm.svg", "")} [${escapeMarkdown(shortName)}](${npmUrl})${text} *(${facts.join(", ")})*${publisher}${link}`;
 }
 
+// One new plugin on the What's New page (scripts/build-whats-new.mjs), read back from the
+// generated JSON: re-checked here rather than trusted, so a bad name or date drops the entry,
+// and the description is escaped like any other npm text. Returns null if it doesn't check out.
+/**
+ * @param {{ name: unknown, description?: unknown, firstPublished?: unknown,
+ *   categoryLinks?: Array<{ name: string, slug: string }> }} plugin
+ * @param {"../signalk-plugins/" | "../"} categoryBase  where the category pages are, from the page
+ *   the entry is on: What's New, or the New Plugins page beside them
+ * @returns {string | null}
+ */
+export function formatNewPlugin(plugin, categoryBase = "../signalk-plugins/") {
+  if (categoryBase !== "../signalk-plugins/" && categoryBase !== "../") return null;
+  if (!parseName(plugin?.name)) return null;
+  const day = typeof plugin.firstPublished === "string" && /^\d{4}-\d{2}-\d{2}$/.test(plugin.firstPublished) ? parseDate(plugin.firstPublished) : null;
+  if (!day) return null;
+  const text = typeof plugin.description === "string" && plugin.description.trim() ? ` - ${escapeMarkdown(plugin.description)}` : "";
+  const categories = (plugin.categoryLinks ?? [])
+    .filter(({ slug }) => /^[a-z0-9-]+$/.test(slug))
+    .map(({ name, slug }) => `[${escapeMarkdown(name)}](${categoryBase}${slug}/)`)
+    .join(", ");
+  // NPM_NAME leaves nothing to encode in the URL or escape in the link text.
+  return `- [${plugin.name}](https://www.npmjs.com/package/${plugin.name})${text} *(first published ${formatDate(day)}${categories ? `, in ${categories}` : ""})*`;
+}
+
 // Who publishes a package: its npm scope ("@signalk"), or for an unscoped one, the npm user
 // who published it ("tkurki"). The "@" keeps them apart: anyone can register a user name, and
 // one that matches an organisation's scope mustn't be counted as that organisation.
