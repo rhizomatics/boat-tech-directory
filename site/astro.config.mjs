@@ -7,6 +7,7 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import { unified } from "@astrojs/markdown-remark";
 import rehypeEntryIds from "./src/rehype-entry-ids.mjs";
 import { sections } from "./sections.mjs";
+import { withoutPluginLists } from "./src/agent-safe.mjs";
 import { SIGNALK_GROUPS, SIGNALK_HOT, SIGNALK_NEW, SIGNALK_TOP, signalkPageTitle } from "./src/signalk-categories.mjs";
 import { copyFile, access, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -55,7 +56,8 @@ const llmsDetails = [
   "Each entry is a link with a one-line description, grouped by section and category. Each section is available as Markdown:",
   sectionLinks(sections).join("\n"),
   `For structured lookups, [directory.json](${site}/directory.json) lists every entry with its name, link, description, section and category.`,
-  `[signalk-plugins.json](${site}/signalk-plugins.json) lists every SignalK server plugin and webapp in the SignalK App Store, with its npm keywords, categories, version, publish date, weekly and monthly npm downloads, GitHub stars, SignalK Plugin Registry score and badges, the top 50 by downloads over the last 12 months, and the most downloaded of those released in the last two weeks. It is refreshed weekly.`,
+  `[signalk-plugins.json](${site}/signalk-plugins.json) lists every SignalK server plugin and webapp in the SignalK App Store, with its npm keywords, categories, version, latest and (for packages under a year old) first publish dates, weekly, monthly and yearly npm downloads, GitHub stars, SignalK Plugin Registry score and badges. \`top\` is the top 50 by downloads over the last 12 months, and \`hot\` the most downloaded of those released in the last two weeks. It is refreshed weekly.`,
+  `What's New lists new entries by month and section, and changes to the site. It's also an RSS feed, [rss.xml](${site}/rss.xml). New SignalK plugins have their own feed, [signalk-plugins-new.xml](${site}/signalk-plugins-new.xml), whose descriptions come from npm package authors.`,
 ].join("\n\n");
 
 plugins.push(
@@ -75,6 +77,16 @@ plugins.push(
 const sidebarLinks = (list) =>
   list.flatMap(({ label, slug, children = [] }) => [{ label, link: `/${slug}/` }, ...sidebarLinks(children)]);
 
+// What's New's monthly SignalK Plugins lists carry npm descriptions: in llms-full.txt, where
+// each page starts with a "# Title" line, swap them for a pointer (see src/agent-safe.mjs).
+const keepPluginListsOut = (text) => {
+  const start = text.indexOf("\n# What's New\n");
+  if (start < 0) return text;
+  const end = text.indexOf("\n# ", start + 1);
+  const stop = end < 0 ? text.length : end;
+  return text.slice(0, start) + withoutPluginLists(text.slice(start, stop)) + text.slice(stop);
+};
+
 // Cuts the SignalK Plugins category, Top 50, What's Hot and New Plugins pages, demoted to the end, off llms-full.txt.
 const trimLlmsFull = {
   name: "trim-llms-full",
@@ -83,12 +95,12 @@ const trimLlmsFull = {
       const path = `${fileURLToPath(dir)}/llms-full.txt`;
       const text = await readFile(path, "utf8");
       const starts = SIGNALK_GROUPS.map(({ name }) => text.indexOf(`\n# ${signalkPageTitle(name)}\n`)).filter((i) => i >= 0);
-      if (starts.length !== SIGNALK_GROUPS.length) return; // pages missing (fetch failed), nothing to cut
+      if (starts.length !== SIGNALK_GROUPS.length) return await writeFile(path, keepPluginListsOut(text)); // pages missing (fetch failed), nothing to cut
       for (const { name } of [SIGNALK_TOP, SIGNALK_HOT, SIGNALK_NEW]) {
         const start = text.indexOf(`\n# ${signalkPageTitle(name)}\n`);
         if (start >= 0) starts.push(start);
       }
-      await writeFile(path, text.slice(0, Math.min(...starts)).trimEnd() + "\n");
+      await writeFile(path, keepPluginListsOut(text.slice(0, Math.min(...starts))).trimEnd() + "\n");
     },
   },
 };
