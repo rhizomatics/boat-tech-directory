@@ -18,7 +18,7 @@ import MobileMenuFooter from "virtual:starlight/components/MobileMenuFooter";
 import { sections } from "../../sections.mjs";
 import SidebarTree, { type Node } from "./SidebarTree.astro";
 
-type Section = { label: string; slug: string; heading?: string; children?: Section[] };
+type Section = { label: string; emoji?: string; slug: string; heading?: string; children?: Section[] };
 type Heading = { depth: number; slug: string; text: string };
 
 const { id, headings: currentHeadings = [] } = Astro.locals.starlightRoute;
@@ -55,7 +55,7 @@ async function pageNode(section: Section, depth: number, branchOpen: boolean): P
   const children = section.children ?? [];
   const attached = children.filter((child) => child.heading);
   const placed = new Set<Section>();
-  const node: Node = { label: section.label, href: pageHref(section.slug), kind: "page", current, children: [] };
+  const node: Node = { label: section.label, emoji: section.emoji, href: pageHref(section.slug), kind: "page", current, children: [] };
 
   if (current || attached.some(contains)) {
     const href = (slug: string) => (current ? `#${slug}` : `${pageHref(section.slug)}#${slug}`);

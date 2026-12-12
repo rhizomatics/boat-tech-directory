@@ -64,6 +64,28 @@ for (const u of evilUrls) await checkTable(`table category slug ${u}`, { ...rank
 for (const t of evilText) await checkTable(`table scope ${t.slice(0, 40)}`, { ...ranked, scope: t });
 for (const t of evilText) await checkTable(`table short name ${t.slice(0, 40)}`, { ...ranked, shortName: t });
 for (const u of evilUrls) await checkTable(`table url ${u}`, { ...ranked, sourceUrl: f.sourceUrl(u) });
+// What's New's new plugins: Markdown, so only list, link and emphasis tags, and http(s) links
+// or links to a category page.
+const newPlugin = { name: "@a/b", description: "d", firstPublished: "2026-12-01", categoryLinks: [{ name: "AIS", slug: "ais" }] };
+const checkNew = async (label, plugin) => {
+  const line = f.formatNewPlugin(plugin);
+  if (line === null) return;
+  const html = (await md.render(line)).code;
+  const problems = [];
+  for (const [, tag, attrs] of html.matchAll(/<(\w+)([^>]*)>/g)) {
+    if (!["ul", "li", "a", "em"].includes(tag)) problems.push(`tag <${tag}>`);
+    for (const [, attr, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
+      if (attr !== "href") problems.push(`attr ${attr}`);
+      // Bare http(s) URLs in a description are autolinked, as on the category pages.
+      else if (!/^(?:https?:\/\/|\.\.\/signalk-plugins\/[a-z0-9-]+\/$)/.test(value)) problems.push(`href ${value}`);
+    }
+    if (attrs.replace(/([\w-]+)="[^"]*"/g, "").trim()) problems.push(`stray ${attrs}`);
+  }
+  if (problems.length) { bad++; console.log("FAIL", label, problems.map(String), "\n", html); }
+};
+for (const t of evilText) await checkNew(`new description ${t.slice(0, 40)}`, { ...newPlugin, description: t });
+for (const t of evilText) await checkNew(`new category ${t.slice(0, 40)}`, { ...newPlugin, categoryLinks: [{ name: t, slug: "ais" }] });
+for (const u of evilUrls) await checkNew(`new category slug ${u}`, { ...newPlugin, categoryLinks: [{ name: "x", slug: u }] });
 const expect = (label, actual, wanted) => {
   if (actual !== wanted) { bad++; console.log("FAIL", label, JSON.stringify(actual), "!==", JSON.stringify(wanted)); }
 };
@@ -115,6 +137,13 @@ for (const evil of [
   expect(`hero publisher ${JSON.stringify(evil)}`, f.safePublishers([{ ...goodPublisher, ...evil }], 5).length, 0);
 expect("hero publisher ok", JSON.stringify(f.safePublishers([{ ...goodPublisher, extra: "<x>" }, null, "x"], 5)), JSON.stringify([goodPublisher]));
 expect("hero publishers not a list", f.safePublishers({ name: "x" }, 5).length, 0);
+for (const evil of [{ name: "<b>x</b>" }, { name: "x)](javascript:alert(1)" }, { name: 42 }, { firstPublished: "2026-12-01<x>" }, { firstPublished: "soon" }, { firstPublished: null }])
+  expect(`new plugin dropped ${JSON.stringify(evil)}`, f.formatNewPlugin({ ...newPlugin, ...evil }), null);
+expect(
+  "new plugin line",
+  f.formatNewPlugin(newPlugin),
+  "- [@a/b](https://www.npmjs.com/package/@a/b) - d *(first published 1 Dec 2026, in [AIS](../signalk-plugins/ais/))*",
+);
 expect("table no blank lines", /\n\s*\n/.test(table), false);
 // Downloads/week against the month's weekly average, rounded towards each other first.
 for (const [weekly, monthly, wanted] of [

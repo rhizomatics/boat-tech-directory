@@ -3,6 +3,8 @@
 // level. A node is either a page (sections.mjs) or a heading in a page's outline.
 export interface Node {
   label: string;
+  // Shown before the label, hidden from screen readers (decoration, not part of the name).
+  emoji?: string;
   href: string;
   kind: "page" | "heading";
   current?: boolean;
@@ -26,7 +28,10 @@ const { nodes, level = 0 } = Astro.props;
           aria-current={node.current ? "page" : undefined}
           class:list={[node.kind, { large: level === 0 }]}
         >
-          <span>{node.label}</span>
+          <span>
+            {node.emoji && <span aria-hidden="true">{node.emoji} </span>}
+            {node.label}
+          </span>
         </a>
         {node.children.length > 0 && <Astro.self nodes={node.children} level={level + 1} />}
       </li>

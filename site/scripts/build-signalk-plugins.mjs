@@ -70,7 +70,8 @@ const ACTIVE_DAYS = 90;
 const BULK_MAX = 128;
 // Live figures are fetched for the packages that could make the Top 50 or What's Hot: the
 // SHORTLIST most downloaded by npm search's weekly figures, the SHORTLIST most by its monthly
-// ones, and everything released in the last NEW_DAYS (for What's Hot and the new plugins feed). Unscoped ones come in bulk, BULK_MAX to a
+// ones, and everything released in the last RECENT_DAYS (for What's Hot, the new plugins feed
+// and What's New, which need to know which are new: see sumRange). Unscoped ones come in bulk, BULK_MAX to a
 // request; scoped ones need a request each, so at most MAX_SCOPED of them, the busiest first.
 // That keeps a build to about 15 requests, two seconds apart, and the first throttled (429)
 // answer ends them without a retry (see liveDownloads). A longer horizon than a year would
@@ -79,8 +80,10 @@ const SHORTLIST = 100;
 const MAX_SCOPED = 12;
 const PAUSE_MS = 2000;
 const HOT_DAYS = 14;
-// The feed lists packages whose downloads started in the last NEW_DAYS (see sumRange).
+// The feed lists packages whose downloads started in the last NEW_DAYS (see sumRange); What's
+// New (scripts/build-whats-new.mjs) those in its own 90 days, so the shortlist covers that.
 const NEW_DAYS = 30;
+const RECENT_DAYS = 90;
 const DAY_MS = 24 * 3600 * 1000;
 
 const OFFICIAL = SIGNALK_GROUPS[0];
@@ -293,7 +296,7 @@ async function loadPlugins() {
     (a, b) => Math.max(b.downloads?.weekly ?? 0, b.registryWeekly) - Math.max(a.downloads?.weekly ?? 0, a.registryWeekly),
   );
   const byMonth = [...candidates].sort((a, b) => (b.downloads?.monthly ?? 0) - (a.downloads?.monthly ?? 0));
-  const recentSince = Date.now() - NEW_DAYS * DAY_MS;
+  const recentSince = Date.now() - RECENT_DAYS * DAY_MS;
   const recent = byWeek.filter((p) => p.date && p.date.getTime() >= recentSince);
   // Interleaved, so the scoped cap (MAX_SCOPED) keeps the busiest of each list.
   const shortlist = [];
@@ -537,6 +540,9 @@ const pluginJson = (p) => ({
   keywords: p.keywords,
   version: p.version,
   published: p.date?.toISOString() ?? null,
+  // When downloads began, near enough first published; only known for packages newer than a
+  // year that had live figures fetched (see sumRange).
+  firstPublished: p.firstDay?.toISOString().slice(0, 10) ?? null,
   official: p.official,
   webapp: p.webapp,
   categories: categoryNames(p),

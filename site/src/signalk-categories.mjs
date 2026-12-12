@@ -48,6 +48,8 @@ export const SIGNALK_TOP = {
 // Released in the last two weeks, ranked by downloads last week: also a page of its own.
 export const SIGNALK_HOT = {
   name: "What's Hot",
+  // Sidebar only (see ../sections.mjs).
+  emoji: "🔥",
   slug: "whats-hot",
   count: 20,
   description: "Plugins and webapps released in the last two weeks, ranked by downloads last week.",
