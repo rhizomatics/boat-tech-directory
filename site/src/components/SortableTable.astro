@@ -1,7 +1,7 @@
 ---
-// Sorting and styles for tables marked `data-sortable`: the SignalK plugin leaderboard, written
-// as HTML by formatLeaderboard() in ../signalk-format.mjs. Added by ./PageTitle.astro on that
-// page only.
+// Sorting and styles for tables marked `data-sortable`: the SignalK plugin leaderboards (Top 50
+// and What's Hot), written as HTML by formatLeaderboard() in ../signalk-format.mjs. Added by
+// ./PageTitle.astro on those pages only.
 //
 // Each heading becomes a button. The first press sorts in the heading's `data-sort` direction,
 // the next reverses it, and `aria-sort` says which way it's sorted. A cell sorts by its
@@ -69,9 +69,9 @@
   .sl-markdown-content table.leaderboard :is(th, td) {
     padding: 0.4rem 0.6rem;
   }
-  /* Rank (1), then the figures (3 to 8): right-aligned, on one line, with figures the same
-     width. Then category (9) and publisher (10). */
-  .sl-markdown-content table.leaderboard :is(th, td):is(:nth-child(1), :nth-child(n + 3):nth-child(-n + 8)) {
+  /* Rank (1), then the figures (3 to 9): right-aligned, on one line, with figures the same
+     width. Then category (10) and publisher (11). */
+  .sl-markdown-content table.leaderboard :is(th, td):is(:nth-child(1), :nth-child(n + 3):nth-child(-n + 9)) {
     text-align: end;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -80,7 +80,7 @@
     white-space: nowrap;
     font-weight: 600;
   }
-  .sl-markdown-content table.leaderboard td:nth-child(9) {
+  .sl-markdown-content table.leaderboard td:nth-child(10) {
     min-width: 12rem;
   }
   /* Headings stay on one line but for the break after a "/" ("Downloads/" over "week"), so
@@ -112,6 +112,23 @@
   .sl-markdown-content table.leaderboard th[aria-sort="descending"] button::after {
     content: "▼";
     color: var(--sl-color-text-accent);
+  }
+  /* Downloads/week against the month (downloadsTrend in ../signalk-format.mjs): dark green up,
+     dark red down, plain text otherwise. Lighter shades on the dark theme, to stay readable. */
+  .sl-markdown-content :is(.trend-up, .trend-down) {
+    font-weight: 600;
+  }
+  .sl-markdown-content .trend-up {
+    color: #0b6b2b;
+  }
+  .sl-markdown-content .trend-down {
+    color: #9b1111;
+  }
+  :root[data-theme="dark"] .sl-markdown-content .trend-up {
+    color: #5fd38d;
+  }
+  :root[data-theme="dark"] .sl-markdown-content .trend-down {
+    color: #ff8a80;
   }
   /* The notes on the figures, after the table: a footnote. */
   .sl-markdown-content table.leaderboard ~ :is(p, hr) {

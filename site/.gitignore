@@ -12,7 +12,11 @@ public/images/
 # generated from npm and the SignalK Plugin Registry by scripts/build-signalk-plugins.mjs
 # (its pages are under src/content/docs/, above)
 public/signalk-plugins.json
+public/signalk-plugins-new.xml
 generated/
+
+# generated from git history by scripts/build-whats-new.mjs (its page is under src/content/docs/)
+public/rss.xml
 
 # generated from spreadsheets/*.xlsx by scripts/build-spreadsheets.mjs
 public/downloads/

@@ -12,18 +12,18 @@
 //   (`npm run build:signalk`, which sets SIGNALK_PLUGIN_BUILD) *is* the plugin.
 // - ChecklistsHero: the example checklists and the online ones.
 //
-// Also adds the sorting for the SignalK plugin leaderboard's table on that page.
+// Also adds the sorting for the SignalK plugin leaderboards' tables (Top 50, What's Hot).
 import Default from "@astrojs/starlight/components/PageTitle.astro";
 import ChecklistsHero from "./ChecklistsHero.astro";
 import LeaderboardHero from "./LeaderboardHero.astro";
 import SignalkHero from "./SignalkHero.astro";
 import SortableTable from "./SortableTable.astro";
-import { SIGNALK_TOP } from "../signalk-categories.mjs";
+import { SIGNALK_HOT, SIGNALK_TOP } from "../signalk-categories.mjs";
 import { signalkTopPublishers } from "../signalk-leaders.mjs";
 
 const { id } = Astro.locals.starlightRoute;
 const isHome = id === "" || id === "index";
-const isLeaderboard = id === `signalk-plugins/${SIGNALK_TOP.slug}`;
+const isLeaderboard = [SIGNALK_TOP, SIGNALK_HOT].some(({ slug }) => id === `signalk-plugins/${slug}`);
 const heroes = isHome
   ? [
       signalkTopPublishers(1).length > 0 && LeaderboardHero,

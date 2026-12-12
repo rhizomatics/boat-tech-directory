@@ -15,7 +15,7 @@ import Default from "@astrojs/starlight/components/Head.astro";
 import { extractEntries, isDirectoryPage } from "../directory-entries.mjs";
 import { sections } from "../../sections.mjs";
 import { goatcounterUrl } from "../analytics.mjs";
-import { SIGNALK_TOP } from "../signalk-categories.mjs";
+import { SIGNALK_HOT, SIGNALK_TOP } from "../signalk-categories.mjs";
 
 const { id, entry } = Astro.locals.starlightRoute;
 const mdSlug = id === "" ? "index" : id;
@@ -121,10 +121,11 @@ if (id === "" || id === "index") {
     // Each entry links first to its npm page; join on that URL for the structured fields,
     // and to the page for the entry's anchor. (Names alone can repeat across npm scopes.)
     const plugins = new Map(signalkData.plugins.map((p: { npmUrl: string }) => [p.npmUrl, p]));
-    // The leaderboard is a table, not a list: its rows are `rank-N`, in `top` order.
-    const entries =
-      id === `${SIGNALK_PREFIX}/${SIGNALK_TOP.slug}`
-        ? (signalkData.top as string[]).map((name, i) => ({ href: `https://www.npmjs.com/package/${name}`, anchorId: `rank-${i + 1}` }))
+    // The leaderboards are tables, not lists: their rows are `rank-N`, in `top` or `hot` order.
+    const ranking =
+      id === `${SIGNALK_PREFIX}/${SIGNALK_TOP.slug}` ? signalkData.top : id === `${SIGNALK_PREFIX}/${SIGNALK_HOT.slug}` ? signalkData.hot : null;
+    const entries = Array.isArray(ranking)
+        ? (ranking as string[]).map((name, i) => ({ href: `https://www.npmjs.com/package/${name}`, anchorId: `rank-${i + 1}` }))
         : extractEntries(entry.body ?? "").filter((e) => e.href && plugins.has(e.href));
     graph.push(
       collectionPage({
