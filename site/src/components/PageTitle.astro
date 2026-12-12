@@ -8,6 +8,7 @@
 // one shows. To add a hero, add its component to `heroes`.
 //
 // - LeaderboardHero: the SignalK plugin leaderboard, when its data was fetched.
+// - WhatsNewHero: What's New and the RSS feeds, when there's git history to count from.
 // - SignalkHero: the SignalK plugin, on the public site only: the SignalK plugin build
 //   (`npm run build:signalk`, which sets SIGNALK_PLUGIN_BUILD) *is* the plugin.
 // - ChecklistsHero: the example checklists and the online ones.
@@ -17,9 +18,11 @@ import Default from "@astrojs/starlight/components/PageTitle.astro";
 import ChecklistsHero from "./ChecklistsHero.astro";
 import LeaderboardHero from "./LeaderboardHero.astro";
 import SignalkHero from "./SignalkHero.astro";
+import WhatsNewHero from "./WhatsNewHero.astro";
 import SortableTable from "./SortableTable.astro";
 import { SIGNALK_HOT, SIGNALK_TOP } from "../signalk-categories.mjs";
 import { signalkTopPublishers } from "../signalk-leaders.mjs";
+import { whatsNewCounts } from "../whats-new-counts.mjs";
 
 const { id } = Astro.locals.starlightRoute;
 const isHome = id === "" || id === "index";
@@ -27,6 +30,7 @@ const isLeaderboard = [SIGNALK_TOP, SIGNALK_HOT].some(({ slug }) => id === `sign
 const heroes = isHome
   ? [
       signalkTopPublishers(1).length > 0 && LeaderboardHero,
+      whatsNewCounts() !== null && WhatsNewHero,
       process.env.SIGNALK_PLUGIN_BUILD !== "true" && SignalkHero,
       ChecklistsHero,
     ].filter(Boolean)

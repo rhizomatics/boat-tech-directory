@@ -7,7 +7,7 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import { unified } from "@astrojs/markdown-remark";
 import rehypeEntryIds from "./src/rehype-entry-ids.mjs";
 import { sections } from "./sections.mjs";
-import { SIGNALK_GROUPS, SIGNALK_HOT, SIGNALK_TOP, signalkPageTitle } from "./src/signalk-categories.mjs";
+import { SIGNALK_GROUPS, SIGNALK_HOT, SIGNALK_NEW, SIGNALK_TOP, signalkPageTitle } from "./src/signalk-categories.mjs";
 import { copyFile, access, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -75,7 +75,7 @@ plugins.push(
 const sidebarLinks = (list) =>
   list.flatMap(({ label, slug, children = [] }) => [{ label, link: `/${slug}/` }, ...sidebarLinks(children)]);
 
-// Cuts the SignalK Plugins category, Top 50 and What's Hot pages, demoted to the end, off llms-full.txt.
+// Cuts the SignalK Plugins category, Top 50, What's Hot and New Plugins pages, demoted to the end, off llms-full.txt.
 const trimLlmsFull = {
   name: "trim-llms-full",
   hooks: {
@@ -84,7 +84,7 @@ const trimLlmsFull = {
       const text = await readFile(path, "utf8");
       const starts = SIGNALK_GROUPS.map(({ name }) => text.indexOf(`\n# ${signalkPageTitle(name)}\n`)).filter((i) => i >= 0);
       if (starts.length !== SIGNALK_GROUPS.length) return; // pages missing (fetch failed), nothing to cut
-      for (const { name } of [SIGNALK_TOP, SIGNALK_HOT]) {
+      for (const { name } of [SIGNALK_TOP, SIGNALK_HOT, SIGNALK_NEW]) {
         const start = text.indexOf(`\n# ${signalkPageTitle(name)}\n`);
         if (start >= 0) starts.push(start);
       }

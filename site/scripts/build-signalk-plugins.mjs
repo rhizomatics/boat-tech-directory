@@ -23,7 +23,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CATEGORIES, DEFAULT_MODULE_CAT_KEYWORDS, DEPRECATED, SIGNALK_GROUPS, SIGNALK_HOT, SIGNALK_TOP, signalkPageTitle } from "../src/signalk-categories.mjs";
+import { CATEGORIES, DEFAULT_MODULE_CAT_KEYWORDS, DEPRECATED, SIGNALK_GROUPS, SIGNALK_HOT, SIGNALK_NEW, SIGNALK_TOP, signalkPageTitle } from "../src/signalk-categories.mjs";
 import {
   cleanKeywords,
   escapeHtml,
@@ -31,6 +31,7 @@ import {
   formatDate,
   formatEntry,
   formatLeaderboard,
+  formatNewPlugin,
   isVersion,
   parseCount,
   parseDate,
@@ -354,11 +355,18 @@ const groups = SIGNALK_GROUPS.map((group) => ({
   ),
 }));
 
+// Category names per package, for the JSON. Official is a grouping here, not an App Store
+// category, so it's a separate flag.
+const categoryNames = (plugin) =>
+  plugin.categories.length ? plugin.categories.map((keyword) => CATEGORIES[keyword][0]) : [UNCATEGORIZED.name];
+
 const feedNote = `New packages are also in an [RSS feed](${SITE}/signalk-plugins-new.xml), across all categories.`;
 
 // Links to every SignalK Plugins page but `current`, which is shown in bold.
 const allCategories = (current) =>
-  [SIGNALK_HOT, SIGNALK_TOP, ...groups].map((g) => (g === current ? `**${g.name}**` : `[${g.name}](../${g.slug}/)`)).join(" · ");
+  [SIGNALK_HOT, SIGNALK_NEW, SIGNALK_TOP, ...groups]
+    .map((g) => (g === current ? `**${g.label ?? g.name}**` : `[${g.label ?? g.name}](../${g.slug}/)`))
+    .join(" · ");
 
 // Page title and meta description, phrased the way people search ("SignalK AIS plugins").
 const pageTitle = signalkPageTitle;
@@ -502,6 +510,64 @@ const trendNote =
   );
 }
 
+// New Plugins: everything first published in the last SIGNALK_NEW.days, by month, then by App
+// Store category (a package under its own first one, in the pages' order), newest first. What's
+// New (scripts/build-whats-new.mjs) shows each month's busiest and links to the month here.
+{
+  const since = Date.now() - SIGNALK_NEW.days * DAY_MS;
+  const fresh = plugins.filter((p) => p.firstDay && p.firstDay.getTime() >= since);
+  const groupOrder = SIGNALK_GROUPS.slice(1).map((g) => g.name);
+  const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  const months = new Map();
+  for (const p of fresh) {
+    const key = p.firstDay.toISOString().slice(0, 7);
+    if (!months.has(key)) months.set(key, { month: monthFormat.format(p.firstDay), groups: new Map() });
+    const group = categoryNames(p)[0];
+    const groups = months.get(key).groups;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(p);
+  }
+  const monthsMd = [...months]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([, { month, groups }]) =>
+      [
+        `## ${month}`,
+        ...[...groups]
+          .sort(([a], [b]) => groupOrder.indexOf(a) - groupOrder.indexOf(b))
+          .map(([group, members]) => {
+            const lines = members
+              .sort((a, b) => b.firstDay - a.firstDay || a.name.localeCompare(b.name))
+              .map((p) =>
+                formatNewPlugin(
+                  { ...p, firstPublished: p.firstDay.toISOString().slice(0, 10), categoryLinks: withCategoryLinks([p])[0].categoryLinks },
+                  "../",
+                ),
+              )
+              .filter(Boolean);
+            return `### ${group}\n\n${lines.join("\n")}`;
+          }),
+      ].join("\n\n"),
+    )
+    .join("\n\n");
+  const body = [
+    `The ${fresh.length} SignalK server plugins and webapps first published to the **Appstore** in the last ${SIGNALK_NEW.days} days, by month, then by category, newest first. A package with more than one category is listed under its first. ${feedNote}`,
+    "",
+    `[All categories](../): ${allCategories(SIGNALK_NEW)}`,
+    "",
+    monthsMd || `Nothing new in the last ${SIGNALK_NEW.days} days.`,
+    "",
+    "---",
+    "",
+    "npm only records a package's latest release, so \"first published\" is the first day it was downloaded, near enough the same. It's known for the packages released in the last 90 days, and for the busiest others; a few scoped packages (`@scope/name`) may be missing.",
+  ].join("\n");
+  writePage(
+    resolve(pagesDir, `${SIGNALK_NEW.slug}.md`),
+    signalkPageTitle(SIGNALK_NEW.name),
+    `SignalK server plugins and webapps first published in the last ${SIGNALK_NEW.days} days, by month and App Store category. Updated weekly.`,
+    body,
+  );
+}
+
 // Don't recommend the SignalK plugin from inside it (`npm run build:signalk`).
 const offlineNote = process.env.SIGNALK_PLUGIN_BUILD === "true" ? "" : ", including offline in the Boat Tech Directory's SignalK plugin";
 const active = plugins.filter((p) => p.date && p.date.getTime() >= activeSince).length;
@@ -518,6 +584,7 @@ A package can belong to more than one category, so it may appear on more than on
 The same data is available as JSON at [signalk-plugins.json](../signalk-plugins.json). ${feedNote}
 
 - [${SIGNALK_HOT.name}](./${SIGNALK_HOT.slug}/) - Released in the last ${HOT_DAYS} days, ranked by downloads in ${topWeek}.
+- [${SIGNALK_NEW.label}](./${SIGNALK_NEW.slug}/) - First published in the last ${SIGNALK_NEW.days} days, by month and category.
 - [${SIGNALK_TOP.name}](./${SIGNALK_TOP.slug}/) - The leaderboard: the ${top.length} most downloaded from the Appstore in ${topPeriod}, with downloads, stars and scores.
 ${categoryList}
 `;
@@ -527,11 +594,6 @@ writePage(
   `Browse ${plugins.length} SignalK server plugins and webapps from the SignalK App Store by category, with SignalK Plugin Registry scores. Updated weekly.`,
   indexBody,
 );
-
-// Category names per package, for the JSON. Official is a grouping here, not an App Store
-// category, so it's a separate flag.
-const categoryNames = (plugin) =>
-  plugin.categories.length ? plugin.categories.map((keyword) => CATEGORIES[keyword][0]) : [UNCATEGORIZED.name];
 
 const pluginJson = (p) => ({
   name: p.name,

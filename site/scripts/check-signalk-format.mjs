@@ -67,8 +67,8 @@ for (const u of evilUrls) await checkTable(`table url ${u}`, { ...ranked, source
 // What's New's new plugins: Markdown, so only list, link and emphasis tags, and http(s) links
 // or links to a category page.
 const newPlugin = { name: "@a/b", description: "d", firstPublished: "2026-12-01", categoryLinks: [{ name: "AIS", slug: "ais" }] };
-const checkNew = async (label, plugin) => {
-  const line = f.formatNewPlugin(plugin);
+const checkNew = async (label, plugin, categoryBase) => {
+  const line = f.formatNewPlugin(plugin, categoryBase);
   if (line === null) return;
   const html = (await md.render(line)).code;
   const problems = [];
@@ -77,7 +77,7 @@ const checkNew = async (label, plugin) => {
     for (const [, attr, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
       if (attr !== "href") problems.push(`attr ${attr}`);
       // Bare http(s) URLs in a description are autolinked, as on the category pages.
-      else if (!/^(?:https?:\/\/|\.\.\/signalk-plugins\/[a-z0-9-]+\/$)/.test(value)) problems.push(`href ${value}`);
+      else if (!/^(?:https?:\/\/|\.\.\/(?:signalk-plugins\/)?[a-z0-9-]+\/$)/.test(value)) problems.push(`href ${value}`);
     }
     if (attrs.replace(/([\w-]+)="[^"]*"/g, "").trim()) problems.push(`stray ${attrs}`);
   }
@@ -86,6 +86,7 @@ const checkNew = async (label, plugin) => {
 for (const t of evilText) await checkNew(`new description ${t.slice(0, 40)}`, { ...newPlugin, description: t });
 for (const t of evilText) await checkNew(`new category ${t.slice(0, 40)}`, { ...newPlugin, categoryLinks: [{ name: t, slug: "ais" }] });
 for (const u of evilUrls) await checkNew(`new category slug ${u}`, { ...newPlugin, categoryLinks: [{ name: "x", slug: u }] });
+for (const t of evilText) await checkNew(`new page description ${t.slice(0, 40)}`, { ...newPlugin, description: t }, "../");
 const expect = (label, actual, wanted) => {
   if (actual !== wanted) { bad++; console.log("FAIL", label, JSON.stringify(actual), "!==", JSON.stringify(wanted)); }
 };
@@ -144,6 +145,8 @@ expect(
   f.formatNewPlugin(newPlugin),
   "- [@a/b](https://www.npmjs.com/package/@a/b) - d *(first published 1 Dec 2026, in [AIS](../signalk-plugins/ais/))*",
 );
+expect("new plugin other base", f.formatNewPlugin(newPlugin, "../").includes("](../ais/)"), true);
+expect("new plugin bad base", f.formatNewPlugin(newPlugin, "javascript:"), null);
 expect("table no blank lines", /\n\s*\n/.test(table), false);
 // Downloads/week against the month's weekly average, rounded towards each other first.
 for (const [weekly, monthly, wanted] of [
