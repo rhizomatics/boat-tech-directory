@@ -12,7 +12,6 @@ import { signalkTopPeriod, signalkTopPublishers } from "../signalk-leaders.mjs";
 
 const publishers = signalkTopPublishers(6);
 const period = signalkTopPeriod() === "monthly" ? "the last 30 days" : "the last 12 months";
-const per = signalkTopPeriod() === "monthly" ? "30 days" : "12 months";
 const count = new Intl.NumberFormat("en-GB");
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const href = `${base}/signalk-plugins/${SIGNALK_TOP.slug}/`;
@@ -23,7 +22,7 @@ const href = `${base}/signalk-plugins/${SIGNALK_TOP.slug}/`;
   <h2 id="leaderboard-hero-title">The {SIGNALK_TOP.count} most downloaded SignalK plugins</h2>
   <p class="lede">
     The SignalK App Store's plugins and webapps, ranked by npm downloads over {period}, with GitHub stars
-    and SignalK Plugin Registry scores. Rebuilt every week. The top publishers, across all their plugins:
+    and SignalK Plugin Registry scores. Rebuilt every week. The top publishers by downloads, across all their plugins:
   </p>
   <ol class="leaders">
     {
@@ -31,7 +30,7 @@ const href = `${base}/signalk-plugins/${SIGNALK_TOP.slug}/`;
         <li>
           <a href={p.url}>{p.name}</a>
           <span class="stats">
-            {count.format(p.downloads)} downloads in {per}, {p.packages} {p.packages === 1 ? "plugin" : "plugins"}
+            {count.format(p.downloads)} ({p.packages} {p.packages === 1 ? "plugin" : "plugins"})
           </span>
         </li>
       ))
