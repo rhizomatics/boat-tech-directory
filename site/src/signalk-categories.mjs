@@ -42,7 +42,15 @@ export const SIGNALK_TOP = {
   name: "Top 50",
   slug: "top-50",
   count: 50,
-  description: "The 50 most downloaded plugins and webapps on npm last week, with downloads, stars and scores.",
+  description: "The 50 most downloaded plugins and webapps on npm over the last 12 months, with downloads, stars and scores.",
+};
+
+// Released in the last two weeks, ranked by downloads last week: also a page of its own.
+export const SIGNALK_HOT = {
+  name: "What's Hot",
+  slug: "whats-hot",
+  count: 20,
+  description: "Plugins and webapps released in the last two weeks, ranked by downloads last week.",
 };
 
 // Page title for a group, phrased the way people search ("AIS SignalK Plugins"). Also used by

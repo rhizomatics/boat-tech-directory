@@ -1,0 +1,256 @@
+#!/usr/bin/env node
+// Generates the What's New page and its RSS feed (public/rss.xml) from git history, so there's
+// nothing to date or log by hand. It shows two kinds of news:
+//
+// - New directory entries: adding one to README.md is all it takes.
+// - News about the site itself, from commit message trailers (git interpret-trailers):
+//     Site-News: <one line>   a new feature or enhancement
+//     Security: <one line>    a serious security fix
+//   A trailer may start with a date (YYYY-MM-DD) to override the commit's, to backfill news.
+//   A commit that names a CVE or GHSA advisory id anywhere in its message counts as a security
+//   fix even without a trailer, with its subject as the text.
+//
+// An entry's date is the first commit that added a list item with its link URL or its name,
+// whichever came first. Editing an entry's description, moving it, renaming it, or fixing its
+// link doesn't make it new again. Entries added on the README's first day of history (the
+// original import) aren't counted as new.
+//
+// Needs the full history: the publish workflow checks out with fetch-depth 0. In a shallow
+// clone, or without git, it writes a placeholder page and no feed, and the build carries on.
+//
+// Must run *after* sync-readme.mjs, which wipes src/content/docs/ and writes the pages whose
+// entries this reads.
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { extractEntries, isDirectoryPage } from "../src/directory-entries.mjs";
+
+const siteDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const repoDir = resolve(siteDir, "..");
+const docsDir = resolve(siteDir, "src/content/docs");
+const pagePath = resolve(docsDir, "whats-new.md");
+const feedPath = resolve(siteDir, "public/rss.xml");
+const SITE = "https://boat-tech-directory.rhizomatics.org.uk";
+const TITLE = "What's New";
+const DESCRIPTION = "New entries in the Boat Tech Directory, and new features and security fixes on the site, newest first.";
+// The page shows this many days of additions; the feed the latest FEED_ITEMS of them.
+const PAGE_DAYS = 90;
+const FEED_ITEMS = 50;
+const REPO = "https://github.com/rhizomatics/boat-tech-directory";
+const ADVISORY = /\b(?:CVE-\d{4}-\d{4,}|GHSA(?:-[23456789cfghjmpqrvwx]{4}){3})\b/gi;
+
+// Link URLs compare without scheme, "www.", case or a trailing slash; names without case.
+const urlKey = (url) =>
+  "u:" +
+  url
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/+$/, "");
+const nameKey = (name) => "n:" + name.trim().toLowerCase().replace(/\s+/g, " ");
+
+// A list item's first Markdown link: [text](url).
+const LIST_LINK = /^\s*[-*+]\s+.*?\[([^\]]+)\]\(([^)\s]+)/;
+
+const git = (...args) => execFileSync("git", args, { cwd: repoDir, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+
+// key -> Date first added, from every commit that touched README.md, oldest first.
+function firstSeen() {
+  if (git("rev-parse", "--is-shallow-repository").trim() === "true") throw new Error("shallow clone");
+  const log = git("log", "--reverse", "--no-renames", "--format=%x00%cI", "-p", "--unified=0", "--", "README.md");
+  const seen = new Map();
+  let firstDay = null;
+  for (const commit of log.split("\0").slice(1)) {
+    const newline = commit.indexOf("\n");
+    const date = new Date(commit.slice(0, newline).trim());
+    if (!Number.isFinite(date.getTime())) continue;
+    const day = date.toISOString().slice(0, 10);
+    firstDay ??= day;
+    for (const line of commit.slice(newline + 1).split("\n")) {
+      if (!line.startsWith("+") || line.startsWith("+++")) continue;
+      const match = line.slice(1).match(LIST_LINK);
+      if (!match) continue;
+      // The import day counts as "always there", not new.
+      const when = day === firstDay ? null : date;
+      for (const key of [urlKey(match[2]), nameKey(match[1])]) if (!seen.has(key)) seen.set(key, when);
+    }
+  }
+  return seen;
+}
+
+// Site news from commit trailers, and security fixes from advisory ids: [{ kind, text, added, link }].
+const FIELD = "\x1f";
+const LIST = "\x1e";
+function siteNews() {
+  const format = ["%H", "%cI", "%s", `%(trailers:key=Site-News,valueonly,separator=%x1e)`, `%(trailers:key=Security,valueonly,separator=%x1e)`, "%B"].join("%x1f");
+  const news = [];
+  for (const record of git("log", "-z", `--format=${format}`).split("\0")) {
+    const [hash, date, subject, features, fixes, message] = record.replace(/^\n/, "").split(FIELD);
+    const committed = new Date(date);
+    if (!/^[0-9a-f]{40}$/.test(hash ?? "") || !Number.isFinite(committed.getTime())) continue;
+    const link = `${REPO}/commit/${hash}`;
+    const add = (kind, value) => {
+      const match = value.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/s);
+      const text = (match ? match[2] : value).replace(/\s+/g, " ").trim();
+      const dated = match ? new Date(`${match[1]}T12:00:00Z`) : committed;
+      if (text) news.push({ kind, text, added: Number.isFinite(dated.getTime()) ? dated : committed, link, hash });
+    };
+    for (const value of features ? features.split(LIST) : []) add("feature", value);
+    const securityTrailers = fixes ? fixes.split(LIST) : [];
+    for (const value of securityTrailers) add("security", value);
+    // Merge commits repeat their branch's messages ("Merge pull request ... CVE-..."): skip them.
+    if (!securityTrailers.length && !/^Merge /.test(subject) && (message ?? "").match(ADVISORY)) add("security", subject);
+  }
+  return news;
+}
+
+function parseFrontmatter(raw) {
+  const match = raw.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!match) return { title: "", body: raw };
+  const title = match[1].match(/title:\s*"((?:[^"\\]|\\.)*)"/)?.[1] ?? "";
+  return { title, body: raw.slice(match[0].length) };
+}
+
+// Every directory entry on the generated pages, with the date it was first added (or null).
+function datedEntries(seen) {
+  const entries = [];
+  for (const file of readdirSync(docsDir).sort()) {
+    const slug = file.replace(/\.md$/, "");
+    if (!file.endsWith(".md") || !isDirectoryPage(slug)) continue;
+    const { title, body } = parseFrontmatter(readFileSync(resolve(docsDir, file), "utf8"));
+    for (const entry of extractEntries(body)) {
+      if (!entry.href || entry.href.startsWith("#")) continue;
+      const dates = [seen.get(nameKey(entry.name)), seen.get(urlKey(entry.href))];
+      // Known under either key with no date means it was there from the start.
+      if (dates.includes(null)) continue;
+      const known = dates.filter(Boolean);
+      if (!known.length) continue;
+      const added = new Date(Math.min(...known.map((d) => d.getTime())));
+      const where = [title, ...entry.category.filter((h) => h && h !== title)].join(" › ");
+      entries.push({ ...entry, slug, where, added });
+    }
+  }
+  return entries.sort((a, b) => b.added - a.added || a.name.localeCompare(b.name));
+}
+
+const escapeXml = (text) =>
+  String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
+// Link text and descriptions are the README's own, flattened to plain text by extractEntries;
+// escape what would read as Markdown link or emphasis syntax again.
+const mdText = (text) => text.replace(/[\\`*_[\]<>|]/g, "\\$&");
+
+const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+function writePage(body) {
+  const frontmatter = [
+    "---",
+    `title: ${JSON.stringify(TITLE)}`,
+    `description: ${JSON.stringify(DESCRIPTION)}`,
+    "---",
+    "",
+    "<!-- Generated by scripts/build-whats-new.mjs from README.md's git history — do not edit directly. -->",
+    "",
+  ].join("\n");
+  writeFileSync(pagePath, frontmatter + body.trim() + "\n");
+}
+
+rmSync(feedPath, { force: true });
+
+let entries;
+let news;
+try {
+  entries = datedEntries(firstSeen());
+  news = siteNews();
+} catch (error) {
+  console.warn(`build-whats-new: no README history, writing a placeholder (${error.message})`);
+  writePage("The list of recent additions couldn't be worked out when this copy of the site was built.");
+  process.exit(0);
+}
+
+const since = Date.now() - PAGE_DAYS * 24 * 3600 * 1000;
+// Advisory ids link to their records; everything else is the commit author's own text.
+const linkAdvisories = (text) =>
+  mdText(text).replace(ADVISORY, (id) =>
+    /^cve/i.test(id) ? `[${id}](https://www.cve.org/CVERecord?id=${id.toUpperCase()})` : `[${id}](https://github.com/advisories/${id})`,
+  );
+const LABELS = { feature: "Site", security: "Security fix" };
+const formatNews = (n) => `- **${LABELS[n.kind]}:** ${linkAdvisories(n.text)} *(${dayFormat.format(n.added)}, [details](${n.link}))*`;
+const formatEntry = (e) =>
+  `- [${mdText(e.name)}](${e.href})${e.description ? ` - ${mdText(e.description)}` : ""} *(added ${dayFormat.format(e.added)}, in [${mdText(e.where)}](../${e.slug}/#${e.anchorId}))*`;
+
+// Site news first in each month, then new entries, each newest first.
+const recentNews = news.filter((n) => n.added.getTime() >= since).sort((a, b) => b.added - a.added);
+const recent = entries.filter((e) => e.added.getTime() >= since);
+const months = new Map();
+for (const [item, line] of [...recentNews.map((n) => [n, formatNews(n)]), ...recent.map((e) => [e, formatEntry(e)])]) {
+  const month = monthFormat.format(item.added);
+  const key = item.added.toISOString().slice(0, 7);
+  if (!months.has(key)) months.set(key, { month, lines: [] });
+  months.get(key).lines.push(line);
+}
+const sectionsMd = [...months]
+  .sort(([a], [b]) => b.localeCompare(a))
+  .map(([, { month, lines }]) => `## ${month}\n\n${lines.join("\n")}`)
+  .join("\n\n");
+
+writePage(
+  [
+    `New entries in the directory, and new features and security fixes on this site, over the last ${PAGE_DAYS} days, newest first.${recent.length || recentNews.length ? "" : " Nothing new in that time."}`,
+    "",
+    // Absolute: the feed is only published on the public site, not the SignalK plugin.
+    `Follow new entries with the [RSS feed](${SITE}/rss.xml) in any feed reader.`,
+    "",
+    sectionsMd,
+  ].join("\n"),
+);
+
+const feedItems = [
+  ...entries.map((e) => ({
+    title: e.name,
+    link: `${SITE}/${e.slug}/#${e.anchorId}`,
+    // Stable across anchor renames: the entry's own link, not the page it's on.
+    guid: urlKey(e.href).slice(2),
+    added: e.added,
+    category: e.where,
+    html: `${e.description ? `<p>${escapeXml(e.description)}</p>` : ""}<p><a href="${escapeXml(e.href)}">${escapeXml(e.href)}</a></p>`,
+  })),
+  ...news.map((n) => ({
+    title: `${LABELS[n.kind]}: ${n.text}`,
+    link: n.link,
+    guid: `${n.kind}:${n.hash}:${n.text}`,
+    added: n.added,
+    category: LABELS[n.kind],
+    html: `<p>${escapeXml(n.text)}</p>`,
+  })),
+]
+  .sort((a, b) => b.added - a.added)
+  .slice(0, FEED_ITEMS);
+const items = feedItems.map((item) =>
+  [
+    "    <item>",
+    `      <title>${escapeXml(item.title)}</title>`,
+    `      <link>${escapeXml(item.link)}</link>`,
+    `      <guid isPermaLink="false">${escapeXml(item.guid)}</guid>`,
+    `      <pubDate>${item.added.toUTCString()}</pubDate>`,
+    `      <category>${escapeXml(item.category)}</category>`,
+    `      <description>${escapeXml(item.html)}</description>`,
+    "    </item>",
+  ].join("\n"),
+);
+const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Boat Tech Directory: What's New</title>
+    <link>${SITE}/whats-new/</link>
+    <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>${escapeXml(DESCRIPTION)}</description>
+    <language>en-gb</language>
+${feedItems[0] ? `    <lastBuildDate>${feedItems[0].added.toUTCString()}</lastBuildDate>\n` : ""}${items.join("\n")}
+  </channel>
+</rss>
+`;
+writeFileSync(feedPath, feed);
+console.log(`Wrote whats-new.md (${recent.length} entries, ${recentNews.length} site news in ${PAGE_DAYS} days) and rss.xml (${items.length} items).`);

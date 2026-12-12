@@ -46,11 +46,12 @@ const checkTable = async (label, plugin) => {
   const html = (await md.render(f.formatLeaderboard([plugin, ranked]))).code;
   const problems = [];
   for (const [, tag, attrs] of html.matchAll(/<(\w+)([^>]*)>/g)) {
-    if (!["table", "thead", "tbody", "tr", "th", "td", "a", "img", "br"].includes(tag)) problems.push(`tag <${tag}>`);
+    if (!["table", "thead", "tbody", "tr", "th", "td", "a", "img", "br", "span"].includes(tag)) problems.push(`tag <${tag}>`);
     for (const [, attr, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
       if (!["href", "src", "alt", "width", "height", "class", "id", "scope", "data-sort", "data-value", "data-sortable", "aria-sort"].includes(attr)) problems.push(`attr ${attr}`);
       if (attr === "href" && !/^(?:https?:\/\/|\.\.\/[a-z0-9-]+\/$)/.test(value)) problems.push(`href ${value}`);
       if (attr === "src" && !value.startsWith("../../images/icons/")) problems.push(`src ${value}`);
+      if (attr === "class" && !/^(?:leaderboard|trend-(?:up|down)|sr-only)$/.test(value)) problems.push(`class ${value}`);
     }
     const stray = attrs.replace(/([\w-]+)="[^"]*"/g, "").replace(/\bdata-sortable\b/, "").trim();
     if (stray) problems.push(`stray ${stray}`);
@@ -98,7 +99,7 @@ expect("publisher user", f.publisherOf({ scope: null, publisher: "signalk" }), "
 expect("publisher url scope", f.publisherUrl({ scope: "signalk" }), "https://www.npmjs.com/org/signalk");
 expect("publisher url user", f.publisherUrl({ scope: null, publisher: "tk" }), "https://www.npmjs.com/~tk");
 // The hero's publisher list: anything not exactly as the build writes it is dropped.
-const goodPublisher = { name: "@signalk", url: "https://www.npmjs.com/org/signalk", weekly: 10, packages: 2 };
+const goodPublisher = { name: "@signalk", url: "https://www.npmjs.com/org/signalk", downloads: 10, packages: 2 };
 for (const evil of [
   { name: "<script>alert(1)</script>" },
   { name: "a b" },
@@ -106,8 +107,8 @@ for (const evil of [
   { url: "https://evil.example/" },
   { url: "https://www.npmjs.com/~a\"><script>" },
   { url: "https://www.npmjs.com.evil.example/~a" },
-  { weekly: "10" },
-  { weekly: -1 },
+  { downloads: "10" },
+  { downloads: -1 },
   { packages: 0 },
   { packages: 1.5 },
 ])
@@ -115,6 +116,25 @@ for (const evil of [
 expect("hero publisher ok", JSON.stringify(f.safePublishers([{ ...goodPublisher, extra: "<x>" }, null, "x"], 5)), JSON.stringify([goodPublisher]));
 expect("hero publishers not a list", f.safePublishers({ name: "x" }, 5).length, 0);
 expect("table no blank lines", /\n\s*\n/.test(table), false);
+// Downloads/week against the month's weekly average, rounded towards each other first.
+for (const [weekly, monthly, wanted] of [
+  [1450, 5147, "flat"], // 1,450 vs 1,201: 1,000 vs 1,500
+  [2000, 5147, "up"], // 2,000 vs 1,500
+  [600, 5147, "flat"], // 1,000 vs 1,000
+  [400, 5147, "down"], // 500 vs 1,000
+  [130, 400, "flat"], // 130 vs 93, in 50s: 100 vs 100
+  [160, 400, "up"], // 150 vs 100
+  [7, 30, "flat"], // 7 vs 7
+  [9, 30, "up"],
+  [0, 0, "flat"],
+  [0, 300, "down"],
+  [100, undefined, "flat"],
+  ["100", 300, "flat"],
+])
+  expect(`trend ${weekly}/${monthly}`, f.downloadsTrend(weekly, monthly), wanted);
+expect("table trend up", f.formatLeaderboard([{ ...ranked, downloads: { weekly: 2000, monthly: 4000, yearly: 9 } }]).includes('<span class="trend-up">2,000<span class="sr-only"> (up on the month)</span></span>'), true);
+expect("table trend flat plain", f.formatLeaderboard([{ ...ranked, downloads: { weekly: 1400, monthly: 6000 } }]).includes('data-value="1400">1,400</td>'), true);
+expect("table missing year sorts last", f.formatLeaderboard([ranked]).includes('<td data-value=""></td>'), true);
 
 if (bad) {
   console.error(`signalk-format: ${bad} check(s) failed`);

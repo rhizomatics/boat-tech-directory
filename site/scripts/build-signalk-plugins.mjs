@@ -6,10 +6,13 @@
 //     keywords, last published date)
 //   - the SignalK Plugin Registry (https://signalk.org/signalk-plugin-registry/), for the
 //     composite score, test results and GitHub stars
-//   - npm's downloads API, for live weekly and monthly downloads (see liveDownloads)
+//   - npm's downloads API, for live weekly, monthly and yearly downloads (see liveDownloads)
 //
-// A "Top 50" page, the leaderboard, ranks the packages by their downloads last week, leaving
-// out the ones the server installs along with itself (see serverBundled).
+// A "Top 50" page, the leaderboard, ranks the packages by their downloads over the last 12
+// months, leaving out the ones the server installs along with itself (see serverBundled). A
+// "What's Hot" page ranks the packages released in the last two weeks by their downloads last
+// week. An RSS feed (public/signalk-plugins-new.xml) lists the packages first published in the
+// last NEW_DAYS, across all categories.
 //
 // Categories follow the App Store's rules (see ../src/signalk-categories.mjs). Packages the
 // server marks deprecated are left out. `@signalk/` packages also get an "Official" page.
@@ -20,9 +23,10 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CATEGORIES, DEFAULT_MODULE_CAT_KEYWORDS, DEPRECATED, SIGNALK_GROUPS, SIGNALK_TOP, signalkPageTitle } from "../src/signalk-categories.mjs";
+import { CATEGORIES, DEFAULT_MODULE_CAT_KEYWORDS, DEPRECATED, SIGNALK_GROUPS, SIGNALK_HOT, SIGNALK_TOP, signalkPageTitle } from "../src/signalk-categories.mjs";
 import {
   cleanKeywords,
+  escapeHtml,
   escapeMarkdown,
   formatDate,
   formatEntry,
@@ -33,6 +37,7 @@ import {
   parseName,
   parseScore,
   parseUser,
+  plainText,
   publisherOf,
   publisherUrl,
   sourceUrl,
@@ -47,6 +52,7 @@ const pagesDir = resolve(docsDir, "signalk-plugins");
 // - generated/signalk-plugins.json, not published, with descriptions, for the pages'
 //   schema.org JSON-LD (src/components/Head.astro).
 const dataPath = resolve(siteDir, "public/signalk-plugins.json");
+const feedPath = resolve(siteDir, "public/signalk-plugins-new.xml");
 const internalDataPath = resolve(siteDir, "generated/signalk-plugins.json");
 const SITE = "https://boat-tech-directory.rhizomatics.org.uk";
 
@@ -54,16 +60,28 @@ const SEARCH_KEYWORDS = ["signalk-node-server-plugin", "signalk-embeddable-webap
 const WEBAPP_KEYWORDS = new Set(["signalk-embeddable-webapp", "signalk-webapp"]);
 const REGISTRY_URL = "https://signalk.org/signalk-plugin-registry/index.json";
 const REGISTRY_PAGE = "https://signalk.org/signalk-plugin-registry/";
-const DOWNLOADS_URL = "https://api.npmjs.org/downloads/range/last-month/";
+// One year of daily figures per package: the week, month and year all come from one request.
+const DOWNLOADS_URL = "https://api.npmjs.org/downloads/range/last-year/";
 const PACKAGE_URL = "https://registry.npmjs.org/";
 const SERVER_PACKAGE = "signalk-server";
 const TIMEOUT_MS = 60_000;
 const ACTIVE_DAYS = 90;
 // The downloads API takes up to 128 unscoped names per request; scoped ones one at a time.
 const BULK_MAX = 128;
-// Live figures are fetched for this many packages, the most downloaded by npm search's figures.
+// Live figures are fetched for the packages that could make the Top 50 or What's Hot: the
+// SHORTLIST most downloaded by npm search's weekly figures, the SHORTLIST most by its monthly
+// ones, and everything released in the last NEW_DAYS (for What's Hot and the new plugins feed). Unscoped ones come in bulk, BULK_MAX to a
+// request; scoped ones need a request each, so at most MAX_SCOPED of them, the busiest first.
+// That keeps a build to about 15 requests, two seconds apart, and the first throttled (429)
+// answer ends them without a retry (see liveDownloads). A longer horizon than a year would
+// need several requests per package, so isn't attempted.
 const SHORTLIST = 100;
-const PAUSE_MS = 500;
+const MAX_SCOPED = 12;
+const PAUSE_MS = 2000;
+const HOT_DAYS = 14;
+// The feed lists packages whose downloads started in the last NEW_DAYS (see sumRange).
+const NEW_DAYS = 30;
+const DAY_MS = 24 * 3600 * 1000;
 
 const OFFICIAL = SIGNALK_GROUPS[0];
 const UNCATEGORIZED = SIGNALK_GROUPS.at(-1);
@@ -79,28 +97,41 @@ class HttpError extends Error {
 
 // Retries a throttled (429) or failed (5xx) request, waiting as long as Retry-After asks (at
 // most a minute), or backing off 5, 10, 20, 40s, so a busy npm slows the build rather than failing it.
-async function fetchJson(url, attempts = 5) {
+// The downloads API passes retryThrottled: false, to stop at the first 429 instead.
+async function fetchJson(url, attempts = 5, { retryThrottled = true } = {}) {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (res.ok) return res.json();
-    if (attempt >= attempts || (res.status !== 429 && res.status < 500)) throw new HttpError(url, res.status);
+    if (attempt >= attempts || (res.status !== 429 && res.status < 500) || (res.status === 429 && !retryThrottled))
+      throw new HttpError(url, res.status);
     const retryAfter = Number(res.headers.get("retry-after"));
     await sleep((retryAfter > 0 ? Math.min(retryAfter, 60) : 5 * 2 ** (attempt - 1)) * 1000);
   }
 }
 
-// Weekly and monthly downloads from one /downloads/range/last-month response: the last 7
-// and all 30 of its days, which match npm's own last-week and last-month figures.
+// Weekly, monthly and yearly downloads from one /downloads/range/last-year response: its last
+// 7 and 30 days, which match npm's own last-week and last-month figures, and all 365. If the
+// year starts with no downloads at all, the package is newer than that: `firstDay` is the
+// first day it was downloaded, near enough the day it was first published. (npm search and the
+// registry only give the latest release's date, and a package's full history costs a request.)
 function sumRange(range) {
   const days = Array.isArray(range?.downloads) ? [...range.downloads] : [];
-  if (!days.length || !days.every((d) => parseCount(d?.downloads) !== undefined && typeof d.day === "string")) return null;
+  if (days.length < 30 || !days.every((d) => parseCount(d?.downloads) !== undefined && typeof d.day === "string")) return null;
   days.sort((a, b) => a.day.localeCompare(b.day));
   const total = (list) => list.reduce((sum, d) => sum + d.downloads, 0);
-  return { weekly: total(days.slice(-7)), monthly: total(days), end: parseDate(days.at(-1).day) };
+  const first = days.findIndex((d) => d.downloads > 0);
+  return {
+    weekly: total(days.slice(-7)),
+    monthly: total(days.slice(-30)),
+    yearly: total(days),
+    end: parseDate(days.at(-1).day),
+    firstDay: first > 0 ? parseDate(days[first].day) : null,
+  };
 }
 
-// npm search's download figures are a cached snapshot, sometimes days old, so the packages
-// that could make the Top 50 get live ones: about 20 requests a week, not one per package.
+// npm search's download figures are a cached snapshot, sometimes days old, and have no yearly
+// figure, so the packages that could make the Top 50 or What's Hot get live ones (see
+// SHORTLIST). `names` is in priority order.
 // Names are already validated (parseName), so they need no encoding but the scope's "/".
 async function liveDownloads(names) {
   const unscoped = names.filter((n) => !n.startsWith("@"));
@@ -109,20 +140,20 @@ async function liveDownloads(names) {
     const batch = unscoped.slice(i, i + BULK_MAX);
     requests.push({ url: DOWNLOADS_URL + batch.join(","), read: (body) => (batch.length === 1 ? { [batch[0]]: body } : body) });
   }
-  for (const name of names.filter((n) => n.startsWith("@"))) {
+  for (const name of names.filter((n) => n.startsWith("@")).slice(0, MAX_SCOPED)) {
     requests.push({ url: DOWNLOADS_URL + name.replaceAll("/", "%2F"), read: (body) => ({ [name]: body }) });
   }
   const live = new Map();
   for (const [i, { url, read }] of requests.entries()) {
     if (i) await sleep(PAUSE_MS);
     try {
-      for (const [name, range] of Object.entries(read(await fetchJson(url)))) {
+      for (const [name, range] of Object.entries(read(await fetchJson(url, 3, { retryThrottled: false })))) {
         const sums = sumRange(range);
         if (sums && names.includes(name)) live.set(name, sums);
       }
     } catch (error) {
       console.warn(`build-signalk-plugins: no live downloads (${error.message})`);
-      // Still throttled after every retry: stop, and leave the rest on npm search's figures.
+      // Throttled: don't push it. Stop, and leave the rest on npm search's figures.
       if (error.status === 429) break;
     }
   }
@@ -257,16 +288,27 @@ async function loadPlugins() {
   });
   for (const plugin of plugins) plugin.bundled = bundled?.has(plugin.name) ?? false;
 
-  const shortlist = plugins
-    .filter((p) => !p.bundled)
-    .sort((a, b) => Math.max(b.downloads?.weekly ?? 0, b.registryWeekly) - Math.max(a.downloads?.weekly ?? 0, a.registryWeekly))
-    .slice(0, SHORTLIST);
+  const candidates = plugins.filter((p) => !p.bundled);
+  const byWeek = [...candidates].sort(
+    (a, b) => Math.max(b.downloads?.weekly ?? 0, b.registryWeekly) - Math.max(a.downloads?.weekly ?? 0, a.registryWeekly),
+  );
+  const byMonth = [...candidates].sort((a, b) => (b.downloads?.monthly ?? 0) - (a.downloads?.monthly ?? 0));
+  const recentSince = Date.now() - NEW_DAYS * DAY_MS;
+  const recent = byWeek.filter((p) => p.date && p.date.getTime() >= recentSince);
+  // Interleaved, so the scoped cap (MAX_SCOPED) keeps the busiest of each list.
+  const shortlist = [];
+  for (let i = 0; i < Math.max(SHORTLIST, recent.length); i++) {
+    for (const list of [byWeek.slice(0, SHORTLIST), byMonth.slice(0, SHORTLIST), recent]) {
+      if (list[i] && !shortlist.includes(list[i])) shortlist.push(list[i]);
+    }
+  }
   const live = await liveDownloads(shortlist.map((p) => p.name));
   let downloadsEnd = null;
   for (const plugin of plugins) {
     const sums = live.get(plugin.name);
     if (!sums) continue;
-    plugin.downloads = { weekly: sums.weekly, monthly: sums.monthly };
+    plugin.downloads = { weekly: sums.weekly, monthly: sums.monthly, yearly: sums.yearly };
+    plugin.firstDay = sums.firstDay;
     if (sums.end && (!downloadsEnd || sums.end > downloadsEnd)) downloadsEnd = sums.end;
   }
   console.log(`build-signalk-plugins: live downloads for ${live.size} of ${shortlist.length} shortlisted packages`);
@@ -278,6 +320,7 @@ async function loadPlugins() {
 
 mkdirSync(pagesDir, { recursive: true });
 rmSync(dataPath, { force: true });
+rmSync(feedPath, { force: true });
 rmSync(internalDataPath, { force: true });
 mkdirSync(dirname(internalDataPath), { recursive: true });
 const indexPath = resolve(docsDir, "signalk-plugins.md");
@@ -308,6 +351,12 @@ const groups = SIGNALK_GROUPS.map((group) => ({
   ),
 }));
 
+const feedNote = `New packages are also in an [RSS feed](${SITE}/signalk-plugins-new.xml), across all categories.`;
+
+// Links to every SignalK Plugins page but `current`, which is shown in bold.
+const allCategories = (current) =>
+  [SIGNALK_HOT, SIGNALK_TOP, ...groups].map((g) => (g === current ? `**${g.name}**` : `[${g.name}](../${g.slug}/)`)).join(" · ");
+
 // Page title and meta description, phrased the way people search ("SignalK AIS plugins").
 const pageTitle = signalkPageTitle;
 const pageDescription = ({ name, description, plugins: members }) =>
@@ -318,9 +367,7 @@ const scoreNote = `Scores out of 100 come from the [SignalK Plugin Registry](${R
 for (const group of groups) {
   const { name, slug, description, plugins: members } = group;
   // Links to every other category, so each page is reachable from every other one.
-  const otherCategories = [SIGNALK_TOP, ...groups]
-    .map((g) => (g.slug === slug ? `**${g.name}**` : `[${g.name}](../${g.slug}/)`))
-    .join(" · ");
+  const otherCategories = allCategories(group);
   const body = [
     description,
     "",
@@ -333,38 +380,64 @@ for (const group of groups) {
   writePage(resolve(pagesDir, `${slug}.md`), pageTitle(name), pageDescription(group), body);
 }
 
-// The leaderboard: the top 50 by downloads last week; ties go to the busier month, then the
-// name. Packages the server installs itself are left out (or, if they couldn't be found, kept).
-const top = plugins
-  .filter((p) => p.downloads && !p.bundled)
+// The leaderboard: the top 50 by downloads over the last 12 months; ties go to the busier
+// month, then the name. If too few live yearly figures came back (npm busy or down), it ranks
+// by the month instead. Packages the server installs itself are left out (or, if they couldn't
+// be found, kept).
+const ranked = plugins.filter((p) => p.downloads && !p.bundled);
+const byYear = ranked.filter((p) => p.downloads.yearly !== undefined).length >= SIGNALK_TOP.count;
+const top = (byYear ? ranked.filter((p) => p.downloads.yearly !== undefined) : ranked)
   .sort(
     (a, b) =>
-      b.downloads.weekly - a.downloads.weekly ||
+      (byYear ? b.downloads.yearly - a.downloads.yearly : 0) ||
       (b.downloads.monthly ?? 0) - (a.downloads.monthly ?? 0) ||
+      b.downloads.weekly - a.downloads.weekly ||
       a.name.localeCompare(b.name),
   )
   .slice(0, SIGNALK_TOP.count);
-// Publishers by downloads last week across all their App Store packages, the server's own
-// left out as on the leaderboard. A scope ("@signalk") is a publisher; so is the npm user who
-// published an unscoped package (see publisherOf). Packages outside the leaderboard's shortlist
-// count npm search's figure.
+// What's Hot: released in the last two weeks, ranked by downloads last week.
+const hotSince = Date.now() - HOT_DAYS * DAY_MS;
+const hot = ranked
+  .filter((p) => p.date && p.date.getTime() >= hotSince)
+  .sort((a, b) => b.downloads.weekly - a.downloads.weekly || a.name.localeCompare(b.name))
+  .slice(0, SIGNALK_HOT.count);
+const withCategoryLinks = (list) =>
+  list.map((p) => ({
+    ...p,
+    categoryLinks: p.categories.length
+      ? p.categories.map((keyword) => ({ name: CATEGORIES[keyword][0], slug: CATEGORIES[keyword][1] }))
+      : [{ name: UNCATEGORIZED.name, slug: UNCATEGORIZED.slug }],
+  }));
+// Publishers by the leaderboard's own figure (downloads over the last 12 months, or 30 days if
+// it fell back) across all their App Store packages, the server's own left out as on the
+// leaderboard. A scope ("@signalk") is a publisher; so is the npm user who published an
+// unscoped package (see publisherOf). `packages` counts them all, but only those with a live
+// yearly figure (the busiest: see SHORTLIST) add to a yearly total.
+const rankFigure = (p) => (byYear ? p.downloads.yearly : p.downloads.monthly) ?? 0;
 const publishers = [
   ...plugins
     .filter((p) => p.downloads && !p.bundled && publisherOf(p))
     .reduce((totals, p) => {
       const name = publisherOf(p);
-      const total = totals.get(name) ?? { name, url: publisherUrl(p), packages: 0, weekly: 0 };
+      const total = totals.get(name) ?? { name, url: publisherUrl(p), packages: 0, downloads: 0 };
       total.packages++;
-      total.weekly += p.downloads.weekly;
+      total.downloads += rankFigure(p);
       return totals.set(name, total);
     }, new Map())
     .values(),
-].sort((a, b) => b.weekly - a.weekly || a.name.localeCompare(b.name));
+].sort((a, b) => b.downloads - a.downloads || a.name.localeCompare(b.name));
 const topWeek = downloadsEnd ? `the week to ${formatDate(downloadsEnd)}` : "the latest week npm reports";
+const topPeriod = byYear
+  ? downloadsEnd
+    ? `the 12 months to ${formatDate(downloadsEnd)}`
+    : "the last 12 months"
+  : downloadsEnd
+    ? `the 30 days to ${formatDate(downloadsEnd)}`
+    : "the last 30 days";
+const trendNote =
+  "Downloads/week is <span class=\"trend-up\">green</span> when last week was busier than the weekly average over the last 30 days, and <span class=\"trend-down\">red</span> when it was quieter. Before comparing, the busier figure is rounded down and the quieter one up, in half-steps of the leading digit (500s in the thousands, 50s in the hundreds), so only clear changes are coloured.";
 {
-  const categories = [SIGNALK_TOP, ...groups]
-    .map((g) => (g === SIGNALK_TOP ? `**${g.name}**` : `[${g.name}](../${g.slug}/)`))
-    .join(" · ");
+  const categories = allCategories(SIGNALK_TOP);
   const bundledList = plugins
     .filter((p) => p.bundled)
     .map((p) => `[${escapeMarkdown(p.name)}](https://www.npmjs.com/package/${p.name})`)
@@ -375,31 +448,52 @@ const topWeek = downloadsEnd ? `the week to ${formatDate(downloadsEnd)}` : "the 
   // The notes on the figures go under the table, as a footnote (smaller: see
   // src/components/SortableTable.astro).
   const body = [
-    `The ${top.length} most downloaded SignalK server plugins and webapps from the **Appstore**, ranked by their npm downloads in ${topWeek}. Select a column heading to sort by it, and again to reverse the order.`,
+    `The ${top.length} most downloaded SignalK server plugins and webapps from the **Appstore**, ranked by their npm downloads in ${topPeriod}. For what's busy right now, see [What's Hot](../${SIGNALK_HOT.slug}/). Select a column heading to sort by it, and again to reverse the order.`,
     "",
     `[All categories](../): ${categories}`,
     "",
-    formatLeaderboard(
-      top.map((p) => ({
-        ...p,
-        categoryLinks: p.categories.length
-          ? p.categories.map((keyword) => ({ name: CATEGORIES[keyword][0], slug: CATEGORIES[keyword][1] }))
-          : [{ name: UNCATEGORIZED.name, slug: UNCATEGORIZED.slug }],
-      })),
-    ),
+    formatLeaderboard(withCategoryLinks(top)),
     "",
     "---",
     "",
     bundledNote,
     "",
-    "Downloads also count CI runs and mirrors, so read them as a guide to popularity rather than a count of boats. Downloads/month covers the last 30 days. Stars are the source repository's GitHub stars, as recorded by the SignalK Plugin Registry.",
+    "Downloads also count CI runs and mirrors, so read them as a guide to popularity rather than a count of boats. Downloads/year covers the last 365 days, and Downloads/month the last 30. Stars are the source repository's GitHub stars, as recorded by the SignalK Plugin Registry.",
+    "",
+    trendNote,
     "",
     scoreNote,
   ].join("\n");
   writePage(
     resolve(pagesDir, `${SIGNALK_TOP.slug}.md`),
     signalkPageTitle(SIGNALK_TOP.name),
-    `The ${top.length} most downloaded SignalK server plugins and webapps from the App Store last week, with weekly and monthly npm downloads, publisher, latest release, GitHub stars and SignalK Plugin Registry scores. Updated weekly.`,
+    `The ${top.length} most downloaded SignalK server plugins and webapps from the App Store over the last 12 months, with yearly, weekly and monthly npm downloads, publisher, latest release, GitHub stars and SignalK Plugin Registry scores. Updated weekly.`,
+    body,
+    ["tableOfContents: false"],
+  );
+}
+{
+  const body = [
+    `The SignalK server plugins and webapps from the **Appstore** released in the last ${HOT_DAYS} days, ranked by their npm downloads in ${topWeek}. A new release brings a burst of downloads as boats update, so this is where to see what's new and being picked up. For the long-term favourites, see the [${SIGNALK_TOP.name}](../${SIGNALK_TOP.slug}/).`,
+    "",
+    `[All categories](../): ${allCategories(SIGNALK_HOT)}`,
+    "",
+    hot.length ? formatLeaderboard(withCategoryLinks(hot)) : `Nothing was released in the last ${HOT_DAYS} days.`,
+    "",
+    feedNote,
+    "",
+    "---",
+    "",
+    "Packages the SignalK server installs along with itself are left out, as on the leaderboard. Downloads also count CI runs and mirrors, so read them as a guide to popularity rather than a count of boats.",
+    "",
+    trendNote,
+    "",
+    scoreNote,
+  ].join("\n");
+  writePage(
+    resolve(pagesDir, `${SIGNALK_HOT.slug}.md`),
+    signalkPageTitle(SIGNALK_HOT.name),
+    `SignalK server plugins and webapps from the App Store released in the last ${HOT_DAYS} days, ranked by npm downloads last week. Updated weekly.`,
     body,
     ["tableOfContents: false"],
   );
@@ -418,9 +512,10 @@ The list is rebuilt every week from npm and the [SignalK Plugin Registry](${REGI
 
 A package can belong to more than one category, so it may appear on more than one page. Packages the SignalK server marks as deprecated are left out.
 
-The same data is available as JSON at [signalk-plugins.json](../signalk-plugins.json).
+The same data is available as JSON at [signalk-plugins.json](../signalk-plugins.json). ${feedNote}
 
-- [${SIGNALK_TOP.name}](./${SIGNALK_TOP.slug}/) - The leaderboard: the ${top.length} most downloaded from the Appstore in ${topWeek}, with downloads, stars and scores.
+- [${SIGNALK_HOT.name}](./${SIGNALK_HOT.slug}/) - Released in the last ${HOT_DAYS} days, ranked by downloads in ${topWeek}.
+- [${SIGNALK_TOP.name}](./${SIGNALK_TOP.slug}/) - The leaderboard: the ${top.length} most downloaded from the Appstore in ${topPeriod}, with downloads, stars and scores.
 ${categoryList}
 `;
 writePage(
@@ -447,7 +542,9 @@ const pluginJson = (p) => ({
   categories: categoryNames(p),
   score: p.score ?? null,
   badges: p.badges,
-  downloads: p.downloads ? { weekly: p.downloads.weekly, monthly: p.downloads.monthly ?? null } : null,
+  downloads: p.downloads
+    ? { weekly: p.downloads.weekly, monthly: p.downloads.monthly ?? null, yearly: p.downloads.yearly ?? null }
+    : null,
   stars: p.stars ?? null,
   serverBundled: p.bundled,
   testStatus: p.testStatus ?? null,
@@ -457,13 +554,15 @@ const pluginJson = (p) => ({
 const json = {
   name: "SignalK Plugins",
   description:
-    "SignalK server plugins and webapps from the SignalK App Store, with App Store categories, SignalK Plugin Registry scores, npm downloads (last 7 and 30 days) and GitHub stars. `top` lists the most downloaded last week, in order, leaving out packages the SignalK server installs along with itself (`serverBundled`); `publishers` totals the same downloads by npm scope, or by npm user for unscoped packages. Deprecated packages are left out. Package descriptions are left out; see each package's npm page.",
+    "SignalK server plugins and webapps from the SignalK App Store, with App Store categories, SignalK Plugin Registry scores, npm downloads (last 7, 30 and, for the busiest, 365 days) and GitHub stars. `top` lists the most downloaded over the last 12 months (or, if `topBy` is `monthly`, 30 days), in order, and `hot` those released in the last two weeks by downloads last week, both leaving out packages the SignalK server installs along with itself (`serverBundled`); `publishers` totals the downloads `top` ranks by (`topBy`) by npm scope, or by npm user for unscoped packages. Deprecated packages are left out. Package descriptions are left out; see each package's npm page.",
   homepage: `${SITE}/signalk-plugins/`,
   sources: ["https://registry.npmjs.org", "https://api.npmjs.org/downloads", REGISTRY_URL],
   generated: generated.toISOString(),
   downloadsTo: downloadsEnd?.toISOString().slice(0, 10) ?? null,
   count: plugins.length,
   top: top.map((p) => p.name),
+  topBy: byYear ? "yearly" : "monthly",
+  hot: hot.map((p) => p.name),
   publishers,
   categories: groups.map(({ name, slug, description, plugins: members }) => ({
     name,
@@ -478,5 +577,47 @@ writeFileSync(
   internalDataPath,
   JSON.stringify({ ...json, plugins: plugins.map((p) => ({ ...pluginJson(p), description: p.description })) }) + "\n",
 );
+
+// The new plugins feed: packages whose downloads started in the last NEW_DAYS, newest first.
+// Text from npm is untrusted: names are validated (parseName), and the description is
+// flattened and XML-escaped, so a feed reader shows it as text, never markup.
+{
+  const xml = (text) => escapeHtml(text);
+  const newSince = Date.now() - NEW_DAYS * DAY_MS;
+  const fresh = plugins
+    .filter((p) => p.firstDay && p.firstDay.getTime() >= newSince)
+    .sort((a, b) => b.firstDay - a.firstDay || a.name.localeCompare(b.name));
+  const items = fresh.map((p) => {
+    const facts = [categoryNames(p).join(", "), `v${p.version}`, publisherOf(p) && `by ${publisherOf(p)}`].filter(Boolean).join(" · ");
+    const html = `<p>${xml(plainText(p.description))}</p><p>${xml(facts)}</p>`;
+    return [
+      "    <item>",
+      `      <title>${xml(p.name)}</title>`,
+      `      <link>https://www.npmjs.com/package/${p.name}</link>`,
+      `      <guid isPermaLink="false">signalk-plugin:${p.name}</guid>`,
+      `      <pubDate>${p.firstDay.toUTCString()}</pubDate>`,
+      ...categoryNames(p).map((c) => `      <category>${xml(c)}</category>`),
+      `      <description>${xml(html)}</description>`,
+      "    </item>",
+    ].join("\n");
+  });
+  writeFileSync(
+    feedPath,
+    `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>New SignalK Plugins</title>
+    <link>${SITE}/signalk-plugins/</link>
+    <atom:link href="${SITE}/signalk-plugins-new.xml" rel="self" type="application/rss+xml"/>
+    <description>SignalK server plugins and webapps first published to the App Store in the last ${NEW_DAYS} days, across all categories. Updated weekly.</description>
+    <language>en-gb</language>
+    <lastBuildDate>${generated.toUTCString()}</lastBuildDate>
+${items.join("\n")}
+  </channel>
+</rss>
+`,
+  );
+  console.log(`build-signalk-plugins: ${fresh.length} new packages in the feed`);
+}
 
 console.log(`Wrote signalk-plugins pages: ${plugins.length} packages in ${groups.length} categories.`);

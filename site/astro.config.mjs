@@ -7,7 +7,7 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import { unified } from "@astrojs/markdown-remark";
 import rehypeEntryIds from "./src/rehype-entry-ids.mjs";
 import { sections } from "./sections.mjs";
-import { SIGNALK_GROUPS, SIGNALK_TOP, signalkPageTitle } from "./src/signalk-categories.mjs";
+import { SIGNALK_GROUPS, SIGNALK_HOT, SIGNALK_TOP, signalkPageTitle } from "./src/signalk-categories.mjs";
 import { copyFile, access, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -55,17 +55,17 @@ const llmsDetails = [
   "Each entry is a link with a one-line description, grouped by section and category. Each section is available as Markdown:",
   sectionLinks(sections).join("\n"),
   `For structured lookups, [directory.json](${site}/directory.json) lists every entry with its name, link, description, section and category.`,
-  `[signalk-plugins.json](${site}/signalk-plugins.json) lists every SignalK server plugin and webapp in the SignalK App Store, with its npm keywords, categories, version, publish date, weekly and monthly npm downloads, GitHub stars, SignalK Plugin Registry score and badges, and the top 50 by weekly downloads. It is refreshed weekly.`,
+  `[signalk-plugins.json](${site}/signalk-plugins.json) lists every SignalK server plugin and webapp in the SignalK App Store, with its npm keywords, categories, version, publish date, weekly and monthly npm downloads, GitHub stars, SignalK Plugin Registry score and badges, the top 50 by downloads over the last 12 months, and the most downloaded of those released in the last two weeks. It is refreshed weekly.`,
 ].join("\n\n");
 
 plugins.push(
   starlightLlmsTxt({
     details: llmsDetails,
     // The A-Z index repeats every entry from the other sections; leave it out of the
-    // abridged corpus. The SignalK Plugins category pages repeat package descriptions, which
+    // abridged corpus, and What's New, which repeats recent ones. The SignalK Plugins category pages repeat package descriptions, which
     // any npm author controls: leave them out here, and (as llms-full.txt has no exclude
     // option) sort them last there so `trimLlmsFull` below can cut them off.
-    exclude: ["index-of-terms", "signalk-plugins/**"],
+    exclude: ["index-of-terms", "whats-new", "signalk-plugins/**"],
     demote: ["signalk-plugins/**"],
   }),
 );
@@ -75,7 +75,7 @@ plugins.push(
 const sidebarLinks = (list) =>
   list.flatMap(({ label, slug, children = [] }) => [{ label, link: `/${slug}/` }, ...sidebarLinks(children)]);
 
-// Cuts the SignalK Plugins category and Top 50 pages, demoted to the end, off llms-full.txt.
+// Cuts the SignalK Plugins category, Top 50 and What's Hot pages, demoted to the end, off llms-full.txt.
 const trimLlmsFull = {
   name: "trim-llms-full",
   hooks: {
@@ -84,8 +84,10 @@ const trimLlmsFull = {
       const text = await readFile(path, "utf8");
       const starts = SIGNALK_GROUPS.map(({ name }) => text.indexOf(`\n# ${signalkPageTitle(name)}\n`)).filter((i) => i >= 0);
       if (starts.length !== SIGNALK_GROUPS.length) return; // pages missing (fetch failed), nothing to cut
-      const top = text.indexOf(`\n# ${signalkPageTitle(SIGNALK_TOP.name)}\n`);
-      if (top >= 0) starts.push(top);
+      for (const { name } of [SIGNALK_TOP, SIGNALK_HOT]) {
+        const start = text.indexOf(`\n# ${signalkPageTitle(name)}\n`);
+        if (start >= 0) starts.push(start);
+      }
       await writeFile(path, text.slice(0, Math.min(...starts)).trimEnd() + "\n");
     },
   },
@@ -117,6 +119,16 @@ export default defineConfig({
       // Starlight has no built-in og:image option; link-preview crawlers (iMessage,
       // Slack, etc.) fall back to guessing an icon from the host when this is absent.
       head: [
+        // What's New as RSS (scripts/build-whats-new.mjs), for feed readers' autodiscovery.
+        {
+          tag: "link",
+          attrs: { rel: "alternate", type: "application/rss+xml", title: "Boat Tech Directory: What's New", href: `${site}/rss.xml` },
+        },
+        // New SignalK plugins as RSS (scripts/build-signalk-plugins.mjs).
+        {
+          tag: "link",
+          attrs: { rel: "alternate", type: "application/rss+xml", title: "New SignalK Plugins", href: `${site}/signalk-plugins-new.xml` },
+        },
         {
           tag: "meta",
           attrs: {

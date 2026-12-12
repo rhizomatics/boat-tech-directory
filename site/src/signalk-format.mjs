@@ -53,6 +53,9 @@ function flatText(text, max = MAX_DESCRIPTION) {
   return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
 }
 
+// One line of free text, as plain text (for the RSS feed, which escapes it as XML).
+export const plainText = (text) => flatText(text);
+
 // Escape everything that could start Markdown syntax or HTML in a line of free text.
 export const escapeMarkdown = (text) => flatText(text).replace(/[\\`*_[\]<>|#&~!]/g, "\\$&");
 
@@ -157,12 +160,27 @@ export function safePublishers(list, count) {
         PUBLISHER.test(p.name) &&
         typeof p.url === "string" &&
         /^https:\/\/www\.npmjs\.com\/(?:org\/|~)[a-z0-9._~-]+$/i.test(p.url) &&
-        parseCount(p.weekly) !== undefined &&
+        parseCount(p.downloads) !== undefined &&
         parseCount(p.packages) > 0,
     )
     .slice(0, count)
-    .map(({ name, url, weekly, packages }) => ({ name, url, weekly, packages }));
+    .map(({ name, url, downloads, packages }) => ({ name, url, downloads, packages }));
 }
+
+// Last week's downloads against the weekly average over the last 30 days: "up", "down", or
+// "flat". So that most figures stay flat (plain), each is rounded to half-steps of the larger
+// one's leading digit (500s in the thousands, 50s in the hundreds), the busier one down and the
+// quieter one up, before comparing: 1,450 against 1,201 compares 1,000 with 1,500, so it's flat;
+// 2,000 against 1,201 compares 2,000 with 1,500, so it's up.
+export function downloadsTrend(weekly, monthly) {
+  if (parseCount(weekly) === undefined || parseCount(monthly) === undefined) return "flat";
+  const average = (monthly * 7) / 30;
+  const unit = Math.max(1, 10 ** Math.floor(Math.log10(Math.max(weekly, average, 1))) / 2);
+  if (Math.floor(weekly / unit) > Math.ceil(average / unit)) return "up";
+  if (Math.ceil(weekly / unit) < Math.floor(average / unit)) return "down";
+  return "flat";
+}
+const TREND_TEXT = { up: "up on the month", down: "down on the month" };
 
 // Sorts a version as numbers, major then minor then patch ("2.10.0" after "2.9.1").
 const versionKey = (version) =>
@@ -191,7 +209,21 @@ const LEADERBOARD_COLUMNS = [
       return [`<a href="https://www.npmjs.com/package/${p.name}">${escapeHtml(flatText(p.shortName))}</a>${source}`];
     },
   ],
-  ["Downloads/week", "desc", (p) => [formatCount(p.downloads.weekly), p.downloads.weekly]],
+  ["Downloads/year", "desc", (p) => [p.downloads.yearly === undefined ? "" : formatCount(p.downloads.yearly), p.downloads.yearly ?? ""]],
+  [
+    "Downloads/week",
+    "desc",
+    // Coloured by downloadsTrend (styles in components/SortableTable.astro), with the same said
+    // in words for screen readers, so colour isn't the only signal.
+    (p) => {
+      const trend = downloadsTrend(p.downloads.weekly, p.downloads.monthly);
+      const count = formatCount(p.downloads.weekly);
+      return [
+        trend === "flat" ? count : `<span class="trend-${trend}">${count}<span class="sr-only"> (${TREND_TEXT[trend]})</span></span>`,
+        p.downloads.weekly,
+      ];
+    },
+  ],
   ["Downloads/month", "desc", (p) => [p.downloads.monthly === undefined ? "" : formatCount(p.downloads.monthly), p.downloads.monthly ?? ""]],
   ["Score", "desc", (p) => (p.score === undefined ? ["", ""] : [String(p.score), p.score])],
   ["Stars", "desc", (p) => (p.stars === undefined ? ["", ""] : [formatCount(p.stars), p.stars])],
@@ -218,7 +250,7 @@ const LEADERBOARD_COLUMNS = [
  * so every value is HTML-escaped (and the table has no blank lines, which would end it).
  * @param {Array<{ name: string, shortName: string, scope: string | null, publisher?: string | null,
  *   categoryLinks: Array<{ name: string, slug: string }>, version: string, date: Date | null,
- *   score?: number, stars?: number, downloads: { weekly: number, monthly?: number },
+ *   score?: number, stars?: number, downloads: { weekly: number, monthly?: number, yearly?: number },
  *   sourceUrl: string | null }>} plugins
  */
 export function formatLeaderboard(plugins) {
