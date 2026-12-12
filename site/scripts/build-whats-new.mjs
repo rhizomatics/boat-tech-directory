@@ -10,8 +10,13 @@
 //   A trailer may start with a date (YYYY-MM-DD) to override the commit's, to backfill news.
 //   A commit that names a CVE or GHSA advisory id anywhere in its message counts as a security
 //   fix even without a trailer, with its subject as the text.
-// - New SignalK plugins, first published that month, from generated/signalk-plugins.json (see
-//   build-signalk-plugins.mjs). Only on the page: they have a feed of their own.
+// - New SignalK plugins: each month's PLUGINS_PER_MONTH busiest of those first published that
+//   month, from generated/signalk-plugins.json (see build-signalk-plugins.mjs), and a link to
+//   that month on the New Plugins page, which lists them all. Only on the page: they have a feed
+//   of their own.
+//
+// It also writes generated/whats-new.json, the last 30 days' counts, for the home page hero
+// (src/components/WhatsNewHero.astro).
 //
 // An entry's date is the first commit that added a list item with its link URL or its name,
 // whichever came first. Editing an entry's description, moving it, renaming it, or fixing its
@@ -29,14 +34,17 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { extractEntries, isDirectoryPage } from "../src/directory-entries.mjs";
 import { sections } from "../sections.mjs";
-import { CATEGORIES, SIGNALK_GROUPS } from "../src/signalk-categories.mjs";
-import { formatNewPlugin } from "../src/signalk-format.mjs";
+import { CATEGORIES, SIGNALK_GROUPS, SIGNALK_NEW } from "../src/signalk-categories.mjs";
+import { formatNewPlugin, parseCount } from "../src/signalk-format.mjs";
 
 const siteDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoDir = resolve(siteDir, "..");
 const docsDir = resolve(siteDir, "src/content/docs");
 const pagePath = resolve(docsDir, "whats-new.md");
 const pluginsPath = resolve(siteDir, "generated/signalk-plugins.json");
+const countsPath = resolve(siteDir, "generated/whats-new.json");
+const PLUGINS_PER_MONTH = 5;
+const HERO_DAYS = 30;
 const feedPath = resolve(siteDir, "public/rss.xml");
 const SITE = "https://boat-tech-directory.rhizomatics.org.uk";
 const TITLE = "What's New";
@@ -174,6 +182,7 @@ try {
 } catch (error) {
   console.warn(`build-whats-new: no README history, writing a placeholder (${error.message})`);
   writePage("The list of recent additions couldn't be worked out when this copy of the site was built.");
+  rmSync(countsPath, { force: true });
   process.exit(0);
 }
 
@@ -200,7 +209,9 @@ function newPlugins() {
   return (Array.isArray(data.plugins) ? data.plugins : []).flatMap((p) => {
     const categoryLinks = (Array.isArray(p?.categories) ? p.categories : []).filter((c) => slugs.has(c)).map((name) => ({ name, slug: slugs.get(name) }));
     const line = formatNewPlugin({ ...p, categoryLinks });
-    return line ? [{ added: new Date(`${p.firstPublished}T12:00:00Z`), name: p.name, line }] : [];
+    // Ranked by downloads since release: for a package under a year old, its yearly figure.
+    const downloads = parseCount(p.downloads?.yearly) ?? parseCount(p.downloads?.monthly) ?? 0;
+    return line ? [{ added: new Date(`${p.firstPublished}T12:00:00Z`), name: p.name, line, downloads }] : [];
   });
 }
 
@@ -228,7 +239,22 @@ for (const e of recent) {
   const index = sectionOrder.indexOf(e.slug);
   add(e.added, sectionLabel.get(e.slug) ?? e.where.split(" › ")[0], index < 0 ? sectionOrder.length : index, formatEntry(e));
 }
-for (const p of plugins) add(p.added, SIGNALK_HEADING, sectionOrder.length + 1, p.line);
+// Each month's busiest new plugins, then a link to the month's full list.
+const pluginMonths = new Map();
+for (const p of plugins) {
+  const key = p.added.toISOString().slice(0, 7);
+  if (!pluginMonths.has(key)) pluginMonths.set(key, []);
+  pluginMonths.get(key).push(p);
+}
+for (const list of pluginMonths.values()) {
+  const busiest = [...list].sort((a, b) => b.downloads - a.downloads || a.name.localeCompare(b.name)).slice(0, PLUGINS_PER_MONTH);
+  for (const p of busiest) add(p.added, SIGNALK_HEADING, sectionOrder.length + 1, p.line);
+  const month = monthFormat.format(list[0].added);
+  // The month's heading on the New Plugins page: Starlight slugs "December 2026" as december-2026.
+  const anchor = month.toLowerCase().replace(/\s+/g, "-");
+  const what = list.length > busiest.length ? `The ${busiest.length} most downloaded of ${list.length} new plugins.` : "";
+  add(list[0].added, SIGNALK_HEADING, sectionOrder.length + 1, `\n${what} [All new SignalK plugins in ${month}](../signalk-plugins/${SIGNALK_NEW.slug}/#${anchor}), by category.`.replace("\n ", "\n"));
+}
 for (const n of recentNews) add(n.added, SITE_HEADING, sectionOrder.length + 2, formatNews(n));
 
 const sectionsMd = [...months]
@@ -253,6 +279,16 @@ writePage(
     sectionsMd,
   ].join("\n"),
 );
+
+// For the home page hero: what's new in the last HERO_DAYS.
+{
+  const heroSince = Date.now() - HERO_DAYS * 24 * 3600 * 1000;
+  const within = (list) => list.filter((item) => item.added.getTime() >= heroSince).length;
+  writeFileSync(
+    countsPath,
+    JSON.stringify({ days: HERO_DAYS, entries: within(entries), plugins: within(newPlugins()), news: within(news) }) + "\n",
+  );
+}
 
 const feedItems = [
   ...entries.map((e) => ({

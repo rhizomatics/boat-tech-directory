@@ -40,6 +40,8 @@ export const SIGNALK_GROUPS = [
 // The most downloaded packages, ranked: a page of its own beside the groups, not one of them.
 export const SIGNALK_TOP = {
   name: "Top 50",
+  // Sidebar only (see ../sections.mjs).
+  emoji: "🏆",
   slug: "top-50",
   count: 50,
   description: "The 50 most downloaded plugins and webapps on npm over the last 12 months, with downloads, stars and scores.",
@@ -53,6 +55,19 @@ export const SIGNALK_HOT = {
   slug: "whats-hot",
   count: 20,
   description: "Plugins and webapps released in the last two weeks, ranked by downloads last week.",
+};
+
+// Packages first published in the last 90 days, by month and category: a page of its own too.
+// `name` makes the page title ("New SignalK Plugins"); `label` is what the nav and the links
+// between these pages show.
+export const SIGNALK_NEW = {
+  name: "New",
+  label: "New Plugins",
+  // Sidebar only (see ../sections.mjs).
+  emoji: "✨",
+  slug: "new",
+  days: 90,
+  description: "Plugins and webapps first published in the last 90 days, by month and category.",
 };
 
 // Page title for a group, phrased the way people search ("AIS SignalK Plugins"). Also used by
