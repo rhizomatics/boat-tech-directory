@@ -36,6 +36,7 @@ import { extractEntries, isDirectoryPage } from "../src/directory-entries.mjs";
 import { sections } from "../sections.mjs";
 import { CATEGORIES, SIGNALK_GROUPS, SIGNALK_NEW } from "../src/signalk-categories.mjs";
 import { formatNewPlugin, parseCount } from "../src/signalk-format.mjs";
+import { SIGNALK_HEADING } from "../src/agent-safe.mjs";
 
 const siteDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoDir = resolve(siteDir, "..");
@@ -192,8 +193,9 @@ const linkAdvisories = (text) =>
   mdText(text).replace(ADVISORY, (id) =>
     /^cve/i.test(id) ? `[${id}](https://www.cve.org/CVERecord?id=${id.toUpperCase()})` : `[${id}](https://github.com/advisories/${id})`,
   );
-const LABELS = { feature: "New", security: "Security fix" };
-const formatNews = (n) => `- **${LABELS[n.kind]}:** ${linkAdvisories(n.text)} *(${dayFormat.format(n.added)}, [details](${n.link}))*`;
+// Features need no label under the Boat Tech Directory heading; security fixes are flagged.
+const formatNews = (n) =>
+  `- ${n.kind === "security" ? "**Security fix:** " : ""}${linkAdvisories(n.text)} *(${dayFormat.format(n.added)}, [details](${n.link}))*`;
 // The section is the heading above, so the entry only names its category within it, if any.
 const formatEntry = (e) => {
   const within = e.where.split(" › ").slice(1).join(" › ");
@@ -217,7 +219,6 @@ function newPlugins() {
 
 // Each month: the directory's sections in site order, then new SignalK plugins, then the site's
 // own news. Newest first within each.
-const SIGNALK_HEADING = "SignalK Plugins";
 const SITE_HEADING = "Boat Tech Directory";
 const sectionOrder = sections.map((section) => section.slug);
 const sectionLabel = new Map(sections.map((section) => [section.slug, section.label]));

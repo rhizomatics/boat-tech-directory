@@ -59,7 +59,7 @@ npm run preview   # serve site/dist/
    - **New entries.** An entry's date is the first commit that added a README list item with its link URL or name, whichever came first. Editing, moving, renaming or re-linking an entry doesn't make it new again, and entries from the README's first day of history (the original import) are never new.
    - **Site news.** Add a trailer to the commit message: `Site-News: <one line>` for a new feature or enhancement, `Security: <one line>` for a serious security fix. A trailer can start with a date (`Site-News: 2026-12-07 SignalK plugin leaderboard`) to backfill news from an earlier change. A commit that names a `CVE-…` or `GHSA-…` id anywhere in its message counts as a security fix without a trailer.
 
-   - **New SignalK plugins**: each month's 5 most downloaded, from the data `build-signalk-plugins` just wrote (so it runs after that step), with a link to that month on the New Plugins page. They're on the page only, as they have their own feed.
+   - **New SignalK plugins**: each month's 5 most downloaded, from the data `build-signalk-plugins` just wrote (so it runs after that step), with a link to that month on the New Plugins page. They're on the page only, as they have their own feed. Their descriptions come from npm, so the page's agent copies (`whats-new.md` and `llms-full.txt`) swap each list for a pointer to `signalk-plugins.json` (`src/agent-safe.mjs`), as the rest of the site keeps npm descriptions from agents.
 
    It also writes `generated/whats-new.json`, the last 30 days' counts, for the home page's What's New hero (`src/components/WhatsNewHero.astro`), which takes turns with the others.
 
