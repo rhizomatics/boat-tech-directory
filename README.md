@@ -486,6 +486,7 @@ See also [Open Source](#open-source-projects).
 - [Aqua Map](https://www.globalaquamaps.com) - Navigation app for iOS and Android with charts, and NMEA/SignalK input over WiFi.
 - [Deeck](https://deeck.app) - iPhone, Apple Watch and CarPlay dashboard for the boat's power system: Victron devices over Bluetooth Instant Readout, lithium battery BMS and tank sensors, with an optional Venus OS add-on for remote access through VRM.
 - [DeepBlue](https://deepblue.app/) - Yacht management app.
+- [Dock Call](https://necuze.net) - iOS, Android and web app that checks forecast seas, wave period and wind at 191 US ocean inlets in 21 states against your own boat limits and shows Over, Near or Under. Free download. 
 - [Expedition Marine](https://www.expeditionmarine.com) - Windows-based navigation, weather routing and racing app, official supplier to The Volvo Ocean Race, Americas Cup, Sail GP etc.
 - [Go Pottie](https://gopottie.app) - Crowd-sourced lobster pot location sharing for British Isles, iOS and Android mobile apps.
 - [Guardian Digital](https://www.guardiandigital.tech/) - Soft plotter / MFD for Apple devices.
