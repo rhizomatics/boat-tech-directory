@@ -124,7 +124,16 @@ This runs, in order:
 1. `npm --prefix ../site run build:signalk`: the normal site build (including all the pre-build steps above), with `ASTRO_BASE=/@rhizomatics/signalk-boat-tech-directory-plugin` and output to `site/dist-signalk/`. It also sets `SIGNALK_PLUGIN_BUILD=true`, which leaves out content recommending the plugin: the home page hero (`src/components/PageTitle.astro`) and a line on the SignalK Plugins index page. In its place the home page has a note (`src/components/PluginBuildNote.astro`) with the build's date and time, which is also the cutoff for the SignalK plugin listings, fetched during the build, and that the plugin is updated monthly from the Appstore.
 2. `scripts/copy-public.mjs`: copies `site/dist-signalk/` into `signalk-webapp/public/`, which is what gets published
 
-Internal links in generated pages are relative, not root-absolute, so they work under either base path. The downloads (PDFs and spreadsheets) are included, so they are available offline too.
+Internal links in generated pages are relative, not root-absolute, so they work under either base path.
+
+### Tests
+
+`npm test` in `signalk-webapp/` runs `test/webapp.test.mjs` with Node's built-in test runner (nothing to install), after a build:
+
+- `package.json`: Appstore keywords and display name, its version in step with `package-lock.json` and with a `CHANGELOG.md` section, its screenshots and app icon present
+- the built site in `public/`: the home page's build note and no plugin hero, What's New built from history rather than the placeholder, the SignalK plugin pages fetched, every root-absolute URL under the mount path, every internal link resolving to a file in `public/`, nothing loaded from the internet (but the contributing page's badge), and the npm package holding only the built site, assets and docs
+
+`release.yml` runs them before staging the package, and `release-monthly.yml` before it tags (without the version test, as it sets the version after). The downloads (PDFs and spreadsheets) are included, so they are available offline too.
 
 ### Releasing
 

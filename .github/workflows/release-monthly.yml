@@ -38,6 +38,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Full history: the webapp's What's New is built from it
+          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -50,6 +52,12 @@ jobs:
         working-directory: site
       - run: npm test
         working-directory: site
+      # The webapp as release.yml will build it. Its version and changelog aren't set yet (the next
+      # job does that), so that one test waits for release.yml.
+      - run: npm run build
+        working-directory: signalk-webapp
+      - run: node --test --test-skip-pattern="version is in step" test/
+        working-directory: signalk-webapp
 
   tag:
     name: Bump the version and tag

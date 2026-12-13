@@ -23,4 +23,8 @@ The content here is a build output, not hand-edited. It's generated from the
 
 ```
 npm run build
+npm test
 ```
+
+The tests (`test/webapp.test.mjs`) check the package metadata and the built
+site: offline links, the mount path, What's New and the SignalK plugin pages.
