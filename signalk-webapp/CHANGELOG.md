@@ -1,3 +1,6 @@
+# [v1.3.5]
+- Monthly release: SignalK plugin listings refreshed
+
 # [v1.3.4]
 - Monthly release: SignalK plugin listings refreshed
 
