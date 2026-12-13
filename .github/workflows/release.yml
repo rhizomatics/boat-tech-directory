@@ -83,6 +83,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Full history: What's New dates entries and site news from it (site/scripts/build-whats-new.mjs).
+          # A shallow clone builds a placeholder page instead.
+          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -104,6 +107,11 @@ jobs:
         run: |
           npm run build
           test -f public/index.html
+          # build-whats-new.mjs falls back to a placeholder rather than failing the build
+          if grep -q "be worked out when this copy of the site was built" public/whats-new/index.html; then
+            echo "::error::What's New is the placeholder: the build had no git history"
+            exit 1
+          fi
 
       # The trusted publisher is stage-only: a plain `npm publish` is refused with
       # E403 "OIDC permission denied for this action". The staged version goes
