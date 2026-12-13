@@ -35,7 +35,7 @@
   "scripts": {
     "build": "npm --prefix ../site run build:signalk && node scripts/copy-public.mjs",
     "prepublishOnly": "npm run build",
-    "test": "node --test test/"
+    "test": "node --test \"test/*.test.mjs\""
   },
   "engines": {
     "node": ">=18"

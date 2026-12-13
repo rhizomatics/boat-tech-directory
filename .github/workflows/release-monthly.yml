@@ -56,7 +56,7 @@ jobs:
       # job does that), so that one test waits for release.yml.
       - run: npm run build
         working-directory: signalk-webapp
-      - run: node --test --test-skip-pattern="version is in step" test/
+      - run: node --test --test-skip-pattern="version is in step" "test/*.test.mjs"
         working-directory: signalk-webapp
 
   tag:
