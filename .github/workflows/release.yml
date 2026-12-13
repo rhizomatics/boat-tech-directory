@@ -104,14 +104,13 @@ jobs:
 
       - name: Build webapp
         working-directory: signalk-webapp
-        run: |
-          npm run build
-          test -f public/index.html
-          # build-whats-new.mjs falls back to a placeholder rather than failing the build
-          if grep -q "be worked out when this copy of the site was built" public/whats-new/index.html; then
-            echo "::error::What's New is the placeholder: the build had no git history"
-            exit 1
-          fi
+        run: npm run build
+
+      # The package's metadata and the built site: offline links, mount path, What's New built
+      # from history, SignalK plugin pages fetched, package contents (test/webapp.test.mjs)
+      - name: Test webapp
+        working-directory: signalk-webapp
+        run: npm test
 
       # The trusted publisher is stage-only: a plain `npm publish` is refused with
       # E403 "OIDC permission denied for this action". The staged version goes

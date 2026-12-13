@@ -105,15 +105,20 @@ const trimLlmsFull = {
   },
 };
 
+// "/" for the public site; the SignalK plugin build mounts under its package name (ASTRO_BASE).
+const base = process.env.ASTRO_BASE ?? "/";
+const redirectBase = base.replace(/\/?$/, "/");
+
 // https://astro.build/config
 export default defineConfig({
   site,
-  base: process.env.ASTRO_BASE ?? "/",
+  base,
   outDir: process.env.ASTRO_OUTDIR ?? "dist",
-  // "Social Media" was renamed to "Social"; keep old inbound links/search hits working.
+  // "Social Media" was renamed to "Social"; keep old inbound links/search hits working. Astro
+  // doesn't add the base to a redirect's destination, so the SignalK plugin build needs it here.
   redirects: {
-    "/social-media/": "/social/",
-    "/social_media/": "/social/",
+    "/social-media/": `${redirectBase}social/`,
+    "/social_media/": `${redirectBase}social/`,
   },
   markdown: {
     processor: unified({ rehypePlugins: [rehypeEntryIds] }),
