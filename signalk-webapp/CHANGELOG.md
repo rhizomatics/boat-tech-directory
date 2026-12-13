@@ -1,3 +1,17 @@
+# [v1.3.3]
+- Monthly release: SignalK plugin listings refreshed
+- Links added
+- The Boat Tech Directory SignalK plugin is now updated every month: update it from the Appstore in the SignalK Admin UI
+- New Plugins page: every SignalK plugin launched in the last 90 days, by month and category
+- What's New lists new SignalK plugins each month, and groups new entries by section
+- SignalK Plugins pages: every App Store plugin and webapp, by category, with registry scores
+- Suggest a listing with a GitHub issue form
+- SignalK plugin leaderboard: the Top 50 by npm downloads, with stars and scores
+- What's New page, with an RSS feed of new entries and site news
+- What's Hot: SignalK plugins released in the last two weeks, by downloads last week
+- Top 50 SignalK plugins now ranked by downloads over the last 12 months, with weekly trends in colour
+- RSS feed of new SignalK plugins, across all categories
+
 # [v1.3.2]
 - Fix release version
 
