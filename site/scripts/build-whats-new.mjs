@@ -10,6 +10,9 @@
 //   A trailer may start with a date (YYYY-MM-DD) to override the commit's, to backfill news.
 //   A commit that names a CVE or GHSA advisory id anywhere in its message counts as a security
 //   fix even without a trailer, with its subject as the text.
+//   Commits that change nothing but the SignalK webapp plugin (signalk-webapp/), such as the
+//   monthly release's version bump (.github/workflows/release-monthly.yml), aren't site news,
+//   whatever their message says. News about the plugin goes on a commit that changes the site too.
 // - New SignalK plugins: each month's PLUGINS_PER_MONTH busiest of those first published that
 //   month, from generated/signalk-plugins.json (see build-signalk-plugins.mjs), and a link to
 //   that month on the New Plugins page, which lists them all. Only on the page: they have a feed
@@ -99,13 +102,22 @@ function firstSeen() {
 // Site news from commit trailers, and security fixes from advisory ids: [{ kind, text, added, link }].
 const FIELD = "\x1f";
 const LIST = "\x1e";
+// Commits whose every change is under signalk-webapp/.
+function pluginOnlyCommits() {
+  const hashes = (...pathspec) => git("log", "--no-merges", "--format=%H", "--", ...pathspec).split("\n").filter(Boolean);
+  const elsewhere = new Set(hashes(".", ":(exclude)signalk-webapp"));
+  return new Set(hashes("signalk-webapp").filter((hash) => !elsewhere.has(hash)));
+}
+
 function siteNews() {
+  const pluginOnly = pluginOnlyCommits();
   const format = ["%H", "%cI", "%s", `%(trailers:key=Site-News,valueonly,separator=%x1e)`, `%(trailers:key=Security,valueonly,separator=%x1e)`, "%B"].join("%x1f");
   const news = [];
   for (const record of git("log", "-z", `--format=${format}`).split("\0")) {
     const [hash, date, subject, features, fixes, message] = record.replace(/^\n/, "").split(FIELD);
     const committed = new Date(date);
     if (!/^[0-9a-f]{40}$/.test(hash ?? "") || !Number.isFinite(committed.getTime())) continue;
+    if (pluginOnly.has(hash)) continue;
     const link = `${REPO}/commit/${hash}`;
     const add = (kind, value) => {
       const match = value.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/s);

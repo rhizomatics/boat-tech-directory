@@ -10,11 +10,16 @@
 #   provider: GitHub Actions, org: rhizomatics, repo: boat-tech-directory,
 #   workflow: release.yml, environment: npm, allowed action: stage publish
 # Each release is staged, not published: approve it on npmjs.com to make it live.
+#
+# release-monthly.yml tags a release each month and starts this workflow with
+# workflow_dispatch on the tag, because a tag it pushes itself starts nothing.
+# Dispatched on a branch instead, the tag check below fails it.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 # Nothing by default; each job grants only what it needs (OpenSSF Scorecard Token-Permissions).
 permissions: {}
