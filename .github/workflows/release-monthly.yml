@@ -1,0 +1,148 @@
+# Releases the SignalK webapp once a month, so the offline copy of the directory
+# and its SignalK Plugins pages stay fresh without anyone tagging by hand.
+#
+# It tests main, then bumps the patch version in signalk-webapp/package.json,
+# writes the version's CHANGELOG.md section, commits both to main and pushes
+# the version tag. A tag pushed with the workflow's own token starts no
+# workflow, so the last job dispatches release.yml on the tag. release.yml then
+# runs as for a hand-pushed tag (policies/release_workflows.md in rhizomatics/hq),
+# and the staged npm version waits for approval on npmjs.com as usual.
+#
+# If package.json already holds a version with no tag (bumped by hand, not yet
+# released), that version is released as it is, and its changelog section is
+# only written if it's missing.
+name: Monthly release
+
+on:
+  schedule:
+    # 1st of the month, 05:23 UTC
+    - cron: "23 5 1 * *"
+  workflow_dispatch:
+
+# Nothing by default; each job grants only what it needs (OpenSSF Scorecard Token-Permissions).
+permissions: {}
+
+concurrency:
+  group: release-monthly
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Test the site
+    # A run dispatched from another branch would push that branch's history to main
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      # Same checks release.yml runs on the tag: failing here leaves no tag or
+      # version bump behind for a release that couldn't pass them.
+      - run: npm ci --ignore-scripts
+        working-directory: site
+      - run: npm test
+        working-directory: site
+
+  tag:
+    name: Bump the version and tag
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to push the version commit to main and the version tag; no repo code is run here
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history and tags: the changelog is written from the commits since the last release
+          fetch-depth: 0
+
+      - name: Choose the version
+        id: version
+        working-directory: signalk-webapp
+        run: |
+          current="$(node -p 'require("./package.json").version')"
+          if git rev-parse -q --verify "refs/tags/v$current" >/dev/null; then
+            npm version patch --no-git-tag-version --ignore-scripts >/dev/null
+          else
+            echo "v$current isn't tagged yet: releasing it as it is"
+            # keep package-lock.json's copy of the version in step
+            npm version "$current" --no-git-tag-version --ignore-scripts --allow-same-version >/dev/null
+          fi
+          version="$(node -p 'require("./package.json").version')"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::v$version is already tagged"
+            exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing v$version"
+
+      - name: Write the changelog section
+        working-directory: signalk-webapp
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if grep -qE "^##? \[?v?${TAG#v}\]?( |$)" CHANGELOG.md; then
+            echo "CHANGELOG.md already has a section for $TAG"
+            exit 0
+          fi
+          last="$(git describe --tags --abbrev=0 --match 'v[0-9]*')"
+          {
+            echo "# [$TAG]"
+            echo "- Monthly release: SignalK plugin listings refreshed"
+            if ! git diff --quiet "$last" HEAD -- ../README.md; then
+              echo "- Links added"
+            fi
+            # Site news from the commits' trailers (BUILD.md, build-whats-new), without a backfill date
+            git log "$last..HEAD" --format='%(trailers:key=Site-News,valueonly,separator=%x0A)' \
+              | sed -E '/^[[:space:]]*$/d; s/^[0-9]{4}-[0-9]{2}-[0-9]{2} +//; s/^/- /'
+            git log "$last..HEAD" --format='%(trailers:key=Security,valueonly,separator=%x0A)' \
+              | sed -E '/^[[:space:]]*$/d; s/^[0-9]{4}-[0-9]{2}-[0-9]{2} +//; s/^/- Security fix: /'
+            echo
+            cat CHANGELOG.md
+          } > CHANGELOG.new
+          mv CHANGELOG.new CHANGELOG.md
+          sed -n '1,/^$/p' CHANGELOG.md
+
+      - name: Commit, tag and push
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add signalk-webapp/package.json signalk-webapp/package-lock.json signalk-webapp/CHANGELOG.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Release $TAG (monthly)"
+          fi
+          git tag "$TAG"
+          # The token goes to these git commands only, not into the checkout
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
+          # The commit tested above (github.sha) is HEAD's parent: if main has moved on since, the push is
+          # refused as a non-fast-forward and nothing is left behind (--atomic)
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
+
+  release:
+    name: Start the release
+    needs: tag
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # to dispatch release.yml on the new tag
+    steps:
+      - name: Dispatch release.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"

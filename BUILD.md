@@ -57,7 +57,7 @@ npm run preview   # serve site/dist/
    The npm and registry data is untrusted, and the offline copy is served from the boat's SignalK server, so `src/signalk-format.mjs` validates names, versions and URLs and escapes all free text before it reaches a page. `npm test` (`scripts/check-signalk-format.mjs`, also run by the publish workflow) feeds poisoned values through it and Astro's Markdown renderer. Categories follow the server's own rules, ported into `src/signalk-categories.mjs`, which also sets the page order used by the sidebar. Re-port it if the server's `src/categories.ts` changes. If the fetch fails, it writes a placeholder page and the build carries on. These pages aren't directory entries, so they're left out of the A–Z index, `directory.json` and `llms-small.txt`.
 4. `build-whats-new`: `scripts/build-whats-new.mjs` writes the What's New page and its RSS feed, `public/rss.xml`, from git history. There's nothing to keep up by hand:
    - **New entries.** An entry's date is the first commit that added a README list item with its link URL or name, whichever came first. Editing, moving, renaming or re-linking an entry doesn't make it new again, and entries from the README's first day of history (the original import) are never new.
-   - **Site news.** Add a trailer to the commit message: `Site-News: <one line>` for a new feature or enhancement, `Security: <one line>` for a serious security fix. A trailer can start with a date (`Site-News: 2026-12-07 SignalK plugin leaderboard`) to backfill news from an earlier change. A commit that names a `CVE-…` or `GHSA-…` id anywhere in its message counts as a security fix without a trailer.
+   - **Site news.** Add a trailer to the commit message: `Site-News: <one line>` for a new feature or enhancement, `Security: <one line>` for a serious security fix. A trailer can start with a date (`Site-News: 2026-12-07 SignalK plugin leaderboard`) to backfill news from an earlier change. A commit that names a `CVE-…` or `GHSA-…` id anywhere in its message counts as a security fix without a trailer. Commits that change nothing outside `signalk-webapp/`, such as the monthly plugin release, are never site news: put news about the plugin on a commit that changes the site too.
 
    - **New SignalK plugins**: each month's 5 most downloaded, from the data `build-signalk-plugins` just wrote (so it runs after that step), with a link to that month on the New Plugins page. They're on the page only, as they have their own feed. Their descriptions come from npm, so the page's agent copies (`whats-new.md` and `llms-full.txt`) swap each list for a pointer to `signalk-plugins.json` (`src/agent-safe.mjs`), as the rest of the site keeps npm descriptions from agents.
 
@@ -76,7 +76,7 @@ The section list, in order, lives in `site/sections.mjs`. A section's optional `
 2. runs `npm ci && npm run build` in `site/`
 3. on pushes to `main`, and on a weekly schedule (Mondays 04:17 UTC) or manual run, deploys `site/dist/` to GitHub Pages at <https://boat-tech-directory.rhizomatics.org.uk>
 
-The weekly run refreshes the SignalK Plugins pages. The offline copy in the SignalK webapp plugin only refreshes when the plugin is released.
+The weekly run refreshes the SignalK Plugins pages. The offline copy in the SignalK webapp plugin refreshes when the plugin is released, at least monthly (see [Releasing](#releasing)).
 
 Builds from the publish workflow on pushes to `main` also set `AGENTREADY_SUBMIT=true`, which submits the site to the AgentReady index. That has a limited monthly quota, so local and pull request builds never submit.
 
@@ -121,29 +121,22 @@ npm run build
 
 This runs, in order:
 
-1. `npm --prefix ../site run build:signalk`: the normal site build (including all the pre-build steps above), with `ASTRO_BASE=/@rhizomatics/signalk-boat-tech-directory-plugin` and output to `site/dist-signalk/`. It also sets `SIGNALK_PLUGIN_BUILD=true`, which leaves out content recommending the plugin: the home page hero (`src/components/PageTitle.astro`) and a line on the SignalK Plugins index page.
+1. `npm --prefix ../site run build:signalk`: the normal site build (including all the pre-build steps above), with `ASTRO_BASE=/@rhizomatics/signalk-boat-tech-directory-plugin` and output to `site/dist-signalk/`. It also sets `SIGNALK_PLUGIN_BUILD=true`, which leaves out content recommending the plugin: the home page hero (`src/components/PageTitle.astro`) and a line on the SignalK Plugins index page. In its place the home page has a note (`src/components/PluginBuildNote.astro`) with the build's date and time, which is also the cutoff for the SignalK plugin listings, fetched during the build, and that the plugin is updated monthly from the Appstore.
 2. `scripts/copy-public.mjs`: copies `site/dist-signalk/` into `signalk-webapp/public/`, which is what gets published
 
 Internal links in generated pages are relative, not root-absolute, so they work under either base path. The downloads (PDFs and spreadsheets) are included, so they are available offline too.
 
 ### Releasing
 
-Publishing is manual, from a clean checkout of `main`:
+The plugin is released automatically each month, so its offline copy of the directory and the SignalK Plugins pages stays fresh. `.github/workflows/release-monthly.yml` runs at 05:23 UTC on the 1st of the month, or by hand from the Actions tab. It:
 
-1. Bump `version` in `signalk-webapp/package.json` and commit.
-2. Publish. `prepublishOnly` runs `npm run build` first, so `public/` is always fresh:
+1. runs the site's tests on `main`
+2. bumps the patch version in `signalk-webapp/package.json` (and `package-lock.json`), unless that version isn't tagged yet, in which case it releases it as it is
+3. writes the version's section in `signalk-webapp/CHANGELOG.md`, unless there already is one: "Monthly release", "Links added" if `README.md` changed, and each `Site-News:` and `Security:` trailer since the last release
+4. commits to `main` as `github-actions[bot]`, pushes the `v<version>` tag, and starts `release.yml` on it
 
-   ```bash
-   cd signalk-webapp
-   npm login
-   npm publish --access public
-   ```
+To release by hand instead, between months or with your own notes: set the version in `signalk-webapp/package.json`, add its `CHANGELOG.md` section, merge, then push the tag (`git tag v1.2.3 && git push origin v1.2.3`).
 
-3. Tag the release and create a GitHub release:
-
-   ```bash
-   git tag v$(node -p "require('./package.json').version")
-   git push --tags
-   ```
+Either way, `.github/workflows/release.yml` tests the tag, publishes the GitHub release with the changelog section, builds the webapp and *stages* it on npm through trusted publishing (no npm token). npm emails the maintainer, and the version goes live once approved on npmjs.com (Staged Packages tab, or `npm stage approve <stage-id>`, both with 2FA).
 
 See [`signalk-webapp/BUILD.md`](signalk-webapp/BUILD.md) for the plugin's own notes, and its [`README.md`](signalk-webapp/README.md) for what users see in the SignalK Appstore.
