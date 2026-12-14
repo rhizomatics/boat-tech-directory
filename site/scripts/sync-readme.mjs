@@ -195,7 +195,7 @@ const sectionList = siteSections
   .join("\n");
 const homeBody = `${introText}
 
-![Boat Tech Directory logo](../../assets/images/social-preview.jpg)
+![Boat Tech Directory blueprint of a sailing yacht in side and stern view](../../assets/images/blueprint.jpg)
 
 ### Contribute
 
