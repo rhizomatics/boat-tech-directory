@@ -23,6 +23,7 @@ This directory is presented as best endeavours, by sailors for sailors. It has a
 - [Vendors](#vendors)
 - [News](#news)
 - [Education](#education)
+- [Trade Shows, Conferences and Exhibitions](#trade-shows-conferences-and-exhibitions)
 - [Servicing and Spares](#servicing-and-spares)
 - [Checklists and Templates](#checklists-and-templates)
 - [Reference](#reference)
@@ -487,7 +488,7 @@ See also [Open Source](#open-source-projects).
 - [Aqua Map](https://www.globalaquamaps.com) - Navigation app for iOS and Android with charts, and NMEA/SignalK input over WiFi.
 - [Deeck](https://deeck.app) - iPhone, Apple Watch and CarPlay dashboard for the boat's power system: Victron devices over Bluetooth Instant Readout, lithium battery BMS and tank sensors, with an optional Venus OS add-on for remote access through VRM.
 - [DeepBlue](https://deepblue.app/) - Yacht management app.
-- [Dock Call](https://necuze.net) - iOS, Android and web app that checks forecast seas, wave period and wind at 191 US ocean inlets in 21 states against your own boat limits and shows Over, Near or Under. Free download. 
+- [Dock Call](https://necuze.net) - iOS, Android and web app that checks forecast seas, wave period and wind at 191 US ocean inlets in 21 states against your own boat limits and shows Over, Near or Under. Free download.
 - [Expedition Marine](https://www.expeditionmarine.com) - Windows-based navigation, weather routing and racing app, official supplier to The Volvo Ocean Race, Americas Cup, Sail GP etc.
 - [Go Pottie](https://gopottie.app) - Crowd-sourced lobster pot location sharing for British Isles, iOS and Android mobile apps.
 - [Guardian Digital](https://www.guardiandigital.tech/) - Soft plotter / MFD for Apple devices.
@@ -562,7 +563,6 @@ See also [Open Source](#open-source-projects).
 - [Náutica Visual](https://nauticavisual.es/en) - On-line course for the Spanish recreational skipper licence (PER) with interactive 3D and 2D exercises on lights, buoyage, COLREGs and chart work. Free practice test with real exam questions without sign-up, and free lessons, mock exams and past papers with an account; paid plans for the full course. In Spanish, with explanations in several other languages.
 - [NavCraft COLREG Trainer](https://smartnavtools.com/colreg-trainer) - COLREG study app for iPhone, iPad, and Mac with interactive vessel lights, sound signals, night encounters, and mock exams.
 - [NMEA Certification and Training](https://www.nmea.org/training.html) - Official NMEA organization courses.
-- [NMEA Conference and Expo](https://expo.nmea.org) - Annual vendor event in USA.
 - [Ocean Science Technology](https://www.oceansciencetechnology.com/suppliers/data-communication-systems/) - NMEA 0183 and 2000 tutorials.
 - [Radar Trainer](https://mkvakin.github.io/radar-trainer/) - Free browser game that teaches small-boat radar, from first power-up to collision avoidance and a night passage, on three simulated radar types. Open source, [GitHub project](https://github.com/mkvakin/radar-trainer).
 - [Seably](https://www.seably.com/explore/topics/electronics-2) - Electronics courses, including Actisense accreditation.
@@ -573,11 +573,11 @@ See also [Open Source](#open-source-projects).
 
 <!-- --8<-- [end:education] -->
 
-## Trade Shows and Exhibitions
 <!-- --8<-- [start:shows] -->
+## Trade Shows, Conferences and Exhibitions
 - [Boot Düsseldorf - Boat Equipment](https://www.boot.com/vis/v1/en/catalogue/boot.03) - Equipment and Accessories section of the giant Boot show in Düsseldorf, annually in January.
 - [METS](https://www.metstrade.com/) - Biggest global marine innovations trade show, Amsterdam, November annually.
-- [NMEA Expo](https://expo.nmea.org/) - NMEA consortium's annual conference, next show Sept 2027, Milwaukee WI
+- [NMEA Expo](https://expo.nmea.org/) - NMEA consortium's annual conference, next show Sept 2027, Milwaukee WI.
 <!-- --8<-- [end:shows] -->
 
 <!-- --8<-- [start:servicing] -->
