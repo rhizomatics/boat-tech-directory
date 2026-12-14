@@ -46,7 +46,7 @@ export const sections = [
   { label: "Checklists and Templates", slug: "checklists", description: "Shared checklists and passage planning templates." },
   { label: "Reference", slug: "reference", description: "Technical references." },
   { label: "Index", slug: "index-of-terms", description: "A–Z index of every entry." },
-  { label: "Contributing", slug: "contributing", description: "How to suggest links or corrections." },
+  { label: "Making Changes", slug: "making_changes", description: "How to suggest links or corrections." },
   {
     label: "Downloads",
     slug: "downloads",

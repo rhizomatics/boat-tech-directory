@@ -26,7 +26,7 @@ Uninstall from the SignalK Admin UI. There is no additional data or configuratio
 
 ## Suggesting Links or Corrections
 
-See the [Contribution Guidelines](https://github.com/rhizomatics/boat-tech-directory?tab=contributing-ov-file). This can be via either a Pull Request or Issue on Github.
+See [Making Changes](https://boat-tech-directory.rhizomatics.org.uk/making_changes/) in the directory. This can be via either a Pull Request or Issue on Github.
 
 ## Techie Stuff
 

@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for suggesting something. One suggestion per issue, please. If you're happy with pull requests,
-        you can also edit `README.md` directly: see [contributing](https://boat-tech-directory.rhizomatics.org.uk/contributing/).
+        you can also edit `README.md` directly: see [making_changes](https://boat-tech-directory.rhizomatics.org.uk/making_changes/).
   - type: dropdown
     id: section
     attributes:
@@ -47,4 +47,4 @@ body:
   - type: markdown
     attributes:
       value: |
-        Once it's listed, you're welcome to show the [directory badge](https://boat-tech-directory.rhizomatics.org.uk/contributing/#show-a-badge).
+        Once it's listed, you're welcome to show the [directory badge](https://boat-tech-directory.rhizomatics.org.uk/making_changes/#show-a-badge).

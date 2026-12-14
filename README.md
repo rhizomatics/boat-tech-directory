@@ -29,9 +29,9 @@ This directory is presented as best endeavours, by sailors for sailors. It has a
 - [Reference](#reference)
 <!--lint enable double-link-->
 
-### Contribute
+### Make Changes
 
-Contributions welcome! Read the [contribution guidelines](contributing.md) first.
+Changes welcome! [Making Changes](making_changes.md) explains how to suggest a link, report a link, or make a bigger change.
 
 <!-- --8<-- [start:social] -->
 ## Social
@@ -575,7 +575,7 @@ See also [Open Source](#open-source-projects).
 
 <!-- --8<-- [start:shows] -->
 ## Trade Shows, Conferences and Exhibitions
-- [Boot Düsseldorf - Boat Equipment](https://www.boot.com/vis/v1/en/catalogue/boot.03) - Equipment and Accessories section of the giant Boot show in Düsseldorf, annually in January.
+- [Boot Düsseldorf](https://www.boot.com) - Giant global trade show in Düsseldorf, annually in January. Includes an exhibitor and product directory for [Navigation/Communication/Instruments/Electronics](https://www.boot.com/vis/v1/en/catalogue/boot.03.02#vis__top) and [Electrical/Electrical Systems](https://www.boot.com/vis/v1/en/catalogue/boot.03.01#vis__top).
 - [METS](https://www.metstrade.com/) - Biggest global marine innovations trade show, Amsterdam, November annually.
 - [NMEA Expo](https://expo.nmea.org/) - NMEA consortium's annual conference, next show Sept 2027, Milwaukee WI.
 <!-- --8<-- [end:shows] -->

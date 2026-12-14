@@ -44,7 +44,7 @@ function convertAlerts(markdown) {
 // The README links to the public site by absolute URL, which is what works on GitHub. On the
 // site, make those links relative so they also work in the SignalK plugin build, which is
 // served from the boat's own server under a different base path. Plain links only, not
-// images; contributing.md is left alone, as its badge snippet is for other sites to copy.
+// images; making_changes.md is left alone, as its badge snippet is for other sites to copy.
 const SITE_LINK = /(^|[^!])\[([^\]]*)\]\(https:\/\/boat-tech-directory\.rhizomatics\.org\.uk(?:\/([^)\s]*))?\)/g;
 function rewriteSiteLinks(markdown, depth) {
   const prefix = depth === 0 ? "./" : "../".repeat(depth);
@@ -177,17 +177,17 @@ for (const { marker, slug, title, description } of pages) {
   writePage(slug, title, description, addFavicons(body));
 }
 
-// contributing.md is a standalone root file (not a README marker).
-const contributing = readFileSync(resolve(rootDir, "contributing.md"), "utf8").trim();
+// making_changes.md is a standalone root file (not a README marker).
+const makingChanges = readFileSync(resolve(rootDir, "making_changes.md"), "utf8").trim();
 writePage(
-  "contributing",
-  "Contributing",
-  "How to contribute to the Boat Tech Directory.",
-  contributing,
+  "making_changes",
+  "Making Changes",
+  "How to suggest links or corrections to the Boat Tech Directory.",
+  makingChanges,
   { depth: 1, siteLinks: false },
 );
 
-// Home page: README's intro-text section plus the same short "Contribute" blurb and
+// Home page: README's intro-text section plus the same short "Making Changes" blurb and
 // "Sections" link list that the old docs/index.md carried (hand-authored here, not
 // worth round-tripping through a README marker for a handful of stable lines).
 const introText = sections.get("intro-text");
@@ -203,9 +203,9 @@ const homeBody = `${introText}
 
 ![Boat Tech Directory blueprint of a sailing yacht in side and stern view](../../assets/images/blueprint.jpg)
 
-### Contribute
+### Suggest a Change
 
-Contributions welcome! Read the [contribution guidelines](./contributing/) first.
+Suggestions welcome! Find out how at [making changes](./making_changes/).
 
 ## Sections
 

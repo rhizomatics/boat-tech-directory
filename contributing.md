@@ -1,14 +1,16 @@
-# Contribution Guidelines
+# Making Changes
 
 The Boat Tech Directory is a free resource, so there's no sponsorships, affiliate links, donations or anything else, and it will list any tech useful to sailors, from your ESP32 experiment to a large corporate site.
 
-## Adding To or Correcting this list
-
 If you know something that's missing, or there's a broken link or other change, then please report it here, and it will get updated as soon as possible.
 
-### Suggest a Listing Form
+### Suggest a Listing
 
-Use the [Suggest a listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form, which makes it easy to add it in the right place.
+Use the [Suggest a Listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form, which makes it easy to add it in the right place.
+
+### Report a Problem
+
+Broken link? Company no longer operating? If you found a problem, please use the [Report a Listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form to get it corrected.
 
 ### Make Your Own Edit
 
