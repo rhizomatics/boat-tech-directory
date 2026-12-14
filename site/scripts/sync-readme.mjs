@@ -178,7 +178,7 @@ for (const { marker, slug, title, description } of pages) {
 }
 
 // making_changes.md is a standalone root file (not a README marker).
-const makingChanges = readFileSync(resolve(rootDir, "making_changes.md"), "utf8").trim();
+const makingChanges = readFileSync(resolve(rootDir, "contributing.md"), "utf8").trim();
 writePage(
   "making_changes",
   "Making Changes",
