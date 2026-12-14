@@ -10,7 +10,7 @@ Use the [Suggest a Listing](https://github.com/rhizomatics/boat-tech-directory/i
 
 ## Report a Problem
 
-Broken link? Company no longer operating? If you found a problem, please use the [Report a Listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form to get it corrected.
+Broken link? Company no longer operating? If you found a problem, please use the [Report a Listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=report-a-listing.yml) form to get it corrected.
 
 ## Make Your Own Edit
 
