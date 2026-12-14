@@ -144,6 +144,12 @@ const pages = [
     description: "Education sites and vendors.",
   },
     {
+    marker: "shows",
+    slug: "shows",
+    title: "Shows and Exhibitions",
+    description: "Marine tech shows, conferences, exhibitions and events.",
+  },
+    {
     marker: "checklists",
     slug: "checklists",
     title: "Checklists and Templates",

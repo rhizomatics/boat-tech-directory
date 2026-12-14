@@ -41,6 +41,7 @@ export const sections = [
   { label: "Vendors", slug: "vendors", description: "Hardware and software vendors, and specialist consultants." },
   { label: "News", slug: "news", description: "News and reviews." },
   { label: "Education", slug: "education", description: "Courses, certification and tutorials." },
+  { label: "Shows and Exhibitions", slug: "shows", description: "Marine shows, exhibitions and events." },
   { label: "Servicing and Spares", slug: "servicing", description: "Servicing, spares and manufacturer support." },
   { label: "Checklists and Templates", slug: "checklists", description: "Shared checklists and passage planning templates." },
   { label: "Reference", slug: "reference", description: "Technical references." },

@@ -77,6 +77,7 @@ Video channels from YouTube and elsewhere for boat tech projects.
 - [Out Chasing Stars](https://www.youtube.com/@OutChasingStars) - OpenCPN and general boat electrics, electronics.
 - [Pacific Yacht Systems](https://www.youtube.com/@PacificYachtSystems) - Newly active in 2026 after a break since 2023, frequent new videos plus a large back catalogue of instructional videos on marine electrics, electronics and networking.
 - [Raspberry4Sailing](https://www.youtube.com/@Sir-Real) - OpenPlotter, SignalK, KIP projects on Raspberry Pi.
+- [Sail Hub](https://www.youtube.com/@SailHub) - Gear reviews, trade show visits.
 - [Smart Boat Innovations](https://www.youtube.com/@SmartBoatInnovations) - Raspberry Pi, HomeAssistant and SignalK boat projects.
 - [Surf n Turf](https://www.youtube.com/playlist?list=PLK_IzlFMWDRA) - Tutorials on OpenCPN and SignalK and general boat life.
 - [SV Apres](https://www.youtube.com/playlist?list=PLqHa5JFKHBLwxeCuc6uaa5TzAXVeqTyiD) - OpenPlotter, NMEA2000 and general boat tech.
@@ -555,6 +556,7 @@ See also [Open Source](#open-source-projects).
 - [Attainable Adventure Cruising](https://www.morganscloud.com) - Articles on [electronics and software](https://www.morganscloud.com/category/electronics-software/) and [Navigation and Marine Electronics](https://www.morganscloud.com/category/navigation/book-navigation-electronics/) on-line book.
 - [Boat HowTo](https://boathowto.com) - Online courses and articles for marine electrics, NMEA networking and engines.
 - [GPS NMEA 0183 Messaging Protocol 101](https://docs.arduino.cc/learn/communication/gps-nmea-data-101/) - Arduino tutorial with general applicability.
+- [Marine Tech Museum](https://www.nmea.org/electronics-museum.html) - NMEA consortium run museum of marine electronics, Maryland USA.
 - [Meco Training](https://www.mecotraining.com) - On-line marine electrics and electronics courses.
 - [Mr Lopez](https://www.mrlopezclasses.com) - Books and online classes on marine electrics, Spanish and English.
 - [Náutica Visual](https://nauticavisual.es/en) - On-line course for the Spanish recreational skipper licence (PER) with interactive 3D and 2D exercises on lights, buoyage, COLREGs and chart work. Free practice test with real exam questions without sign-up, and free lessons, mock exams and past papers with an account; paid plans for the full course. In Spanish, with explanations in several other languages.
@@ -570,6 +572,13 @@ See also [Open Source](#open-source-projects).
 - [Working with Bluetooth BLE on SignalK](https://signalk-einklabel.rhizomatics.org.uk/bluetooth) - Choosing an adapter, dealing with connection issues, bluetooth terminology and common issues. Including use of the BLE Manager added in 2026.
 
 <!-- --8<-- [end:education] -->
+
+## Trade Shows and Exhibitions
+<!-- --8<-- [start:shows] -->
+- [Boot Düsseldorf - Boat Equipment](https://www.boot.com/vis/v1/en/catalogue/boot.03) - Equipment and Accessories section of the giant Boot show in Düsseldorf, annually in January.
+- [METS](https://www.metstrade.com/) - Biggest global marine innovations trade show, Amsterdam, November annually.
+- [NMEA Expo](https://expo.nmea.org/) - NMEA consortium's annual conference, next show Sept 2027, Milwaukee WI
+<!-- --8<-- [end:shows] -->
 
 <!-- --8<-- [start:servicing] -->
 ## Servicing and Spares
