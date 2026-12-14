@@ -1,27 +1,28 @@
 # Contribution Guidelines
 
+The Boat Tech Directory is a free resource, so there's no sponsorships, affiliate links, donations or anything else, and it will list any tech useful to sailors, from your ESP32 experiment to a large corporate site.
+
 ## Adding To or Correcting this list
 
-### Pull Requests
+If you know something that's missing, or there's a broken link or other change, then please report it here, and it will get updated as soon as possible.
 
-Please ensure your pull request adheres to the following guidelines:
+### Suggest a Listing Form
 
-- Make an individual pull request for each suggestion.
-- Use the following format: `* [package](link) - Description.`
+Use the [Suggest a listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form, which makes it easy to add it in the right place.
+
+### Make Your Own Edit
+
+You can also add or change anything on the page using a GitHub **Pull Request**. Please ensure it meets these guidelines, and your change be live within hours.
+
+- Use the line format: `* [name](url) - Description.`
 - Sort alphabetically inside the categories.
 - New categories or improvements to the existing categorization are welcome.
 - Check your spelling and grammar.
 - The pull request and commit should have a useful title.
 
-### Alternatives
-
-If you're not familiar or comfortable with making changes by pull request, then use the [Suggest a listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form, which asks for the section and the line in the list's format.
-
-Thank you for your suggestions!
-
 ## Show a Badge
 
-Once your project, blog or site is listed, feel free to add this badge to your own README or site to link back to the directory.
+Once your project, blog or site is listed, you may add this badge to your page to link back to the directory.
 
 [![boat tech directory](https://boat-tech-directory.rhizomatics.org.uk/images/badge.svg)](https://boat-tech-directory.rhizomatics.org.uk)
 

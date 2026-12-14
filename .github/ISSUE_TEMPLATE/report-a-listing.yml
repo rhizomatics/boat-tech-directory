@@ -1,0 +1,44 @@
+name: Report a listing
+description: Report a listing that is no longer valid, miscategorized or otherwise needs attention
+title: "Report <name> in <section>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting something. One report per issue, please. If you're happy with pull requests,
+        you can also edit `README.md` directly: see [contributing](https://boat-tech-directory.rhizomatics.org.uk/contributing/).
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      description: Where you found it in the directory.
+      options:
+        - Social - Blogs
+        - Social - Vlogs
+        - Social - Forums
+        - Charts and Data
+        - Open Source Projects
+        - Standards and Protocols
+        - Vendors - Hardware
+        - Vendors - Software
+        - Vendors - Consultants
+        - News
+        - Education
+        - Shows and Exhibitions
+        - Servicing and Spares
+        - Checklists and Templates
+        - Reference
+    validations:
+      required: true
+  - type: input
+    id: entry
+    attributes:
+      label: Listing
+      description: "The name of the listing"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What's wrong
+      description: "Explain why it needs attention. If it's a broken link, please include a replacement URL if you can."
