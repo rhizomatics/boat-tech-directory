@@ -4,17 +4,19 @@ The Boat Tech Directory is a free resource, so there's no sponsorships, affiliat
 
 If you know something that's missing, or there's a broken link or other change, then please report it here, and it will get updated as soon as possible.
 
-### Suggest a Listing
+## Suggest a Listing
 
 Use the [Suggest a Listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form, which makes it easy to add it in the right place.
 
-### Report a Problem
+## Report a Problem
 
 Broken link? Company no longer operating? If you found a problem, please use the [Report a Listing](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) form to get it corrected.
 
-### Make Your Own Edit
+## Make Your Own Edit
 
-You can also add or change anything on the page using a GitHub **Pull Request**. Please ensure it meets these guidelines, and your change be live within hours.
+You can also add or change anything on the page using a GitHub **Pull Request**. You can do this with by [forking the repo](https://github.com/rhizomatics/boat-tech-directory/fork) or more simply using GitHub to [edit the README.md](https://github.com/rhizomatics/boat-tech-directory/edit/main/README.md).
+
+Please ensure it meets these guidelines, and your change be live within hours.
 
 - Use the line format: `* [name](url) - Description.`
 - Sort alphabetically inside the categories.
