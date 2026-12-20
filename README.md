@@ -111,6 +111,7 @@ Open source, crowd-sourced and volunteer charts and other data sources.
 
 - [Admiralty Datahub](https://datahub.admiralty.co.uk) - API portal for the UK Hydrographic Office.
 - [Antares Charts](https://www.antarescharts.co.uk) - Volunteer project for charting and pilotage of West Coast Scotland.
+- [boat.vin HIN decoder](https://boat.vin/hin) - Free lookup that decodes a hull identification number (builder, serial number, model year) and checks whether the hull has been through a US or Canadian salvage auction.
 - [Citizen Sea](https://www.hubocean.earth/citizen-sea) - Citizen science marine biology app, iOS and Android.
 - [C-Map](https://www.c-map.com/) - Global coastal, ocean, inland mapping and bathymetry. Mobile plotter, weather, route plotting mobile app for iOS and Android with free and premium options.
 - [ENC Coverage Catalogue](https://iho.maps.arcgis.com) - Global catalogue of ENC (Electronic Navigation Chart) references.
