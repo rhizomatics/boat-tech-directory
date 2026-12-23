@@ -111,10 +111,13 @@ Open source, crowd-sourced and volunteer charts and other data sources.
 
 - [Admiralty Datahub](https://datahub.admiralty.co.uk) - API portal for the UK Hydrographic Office.
 - [Antares Charts](https://www.antarescharts.co.uk) - Volunteer project for charting and pilotage of West Coast Scotland.
+- [Boat Polars](https://www.boatpolars.com) - Catalogue of known boat polars, and analytical tools.
+- [Charted Sails](https://www.chartedsails.com) - Sailing analytics app, importing GPS data, iOS and Android.
 - [Citizen Sea](https://www.hubocean.earth/citizen-sea) - Citizen science marine biology app, iOS and Android.
 - [C-Map](https://www.c-map.com/) - Global coastal, ocean, inland mapping and bathymetry. Mobile plotter, weather, route plotting mobile app for iOS and Android with free and premium options.
 - [ENC Coverage Catalogue](https://iho.maps.arcgis.com) - Global catalogue of ENC (Electronic Navigation Chart) references.
 - [Mapterhorn](https://mapterhorn.com) - Open Source terrain tiles for interactive web map visualizations.
+- [Meltemus Polars Archive](https://download.meltemus.com/polars/) - Owner generated polars from users of qtVLM app, and SailGrib sourced.
 - [Nautical Chart Catalogs](https://chartcatalogs.github.io) - Machine readable index of free to use nautical charts.
 - [OpenBathy](https://www.openbathy.org) - Open access bathymetry data.
 - [Open Earth](https://www.openearth.nl) - Dutch open marine data, including detailed Wadden Sea mapping.
@@ -503,6 +506,7 @@ See also [Open Source](#open-source-projects).
 - [Ocean Signal](https://oceansignal.com) - PLBs, EPIRBs, AIS alarms, VHF and radar transponders.
 - [OsmAnd](https://osmand.net/) - Offline mobile apps for OpenStreetMap, with nautical support in Pro and higher.
 - [Rose Point](https://www.rosepoint.com) - Navigation software, North America gazatteer, NMEA gateway.
+- [SailGrib](https://sailgrib.com) - Marine mobile apps for weather routing, race starts, anchor alarms and coastal and offshore navigation. Android only.
 - [SailKick](https://www.sailkick.io) - Offline webapp and mobile app for boat metrics, with weather, climatology and basic routing, optional cloud sync for metrics, polars, public page. SignalK integration.
 - [Sail Logger](https://saillogger.com) - Logbook for mobiles, with NMEA integration.
 - [Sailing Performance](https://www.sailingperformance.com) - Racing performance analysis.
