@@ -1,6 +1,6 @@
 <!--lint disable awesome-git-repo-age-->
 # Boat Tech Directory
-<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0<img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"></a> [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re) [![boat tech directory](https://boat-tech-directory.rhizomatics.org.uk/images/badge.svg)](https://boat-tech-directory.rhizomatics.org.uk)
+[![boat tech directory](https://boat-tech-directory.rhizomatics.org.uk/images/badge.svg)](https://boat-tech-directory.rhizomatics.org.uk) <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0<img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"></a> [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re)
 
 <!--lint enable awesome-git-repo-age-->
 
@@ -111,6 +111,7 @@ Open source, crowd-sourced and volunteer charts and other data sources.
 
 - [Admiralty Datahub](https://datahub.admiralty.co.uk) - API portal for the UK Hydrographic Office.
 - [Antares Charts](https://www.antarescharts.co.uk) - Volunteer project for charting and pilotage of West Coast Scotland.
+- [boat.vin HIN decoder](https://boat.vin/hin) - Free lookup that decodes a hull identification number (builder, serial number, model year) and checks whether the hull has been through a US or Canadian salvage auction.
 - [Boat Polars](https://www.boatpolars.com) - Catalogue of known boat polars, and analytical tools.
 - [Charted Sails](https://www.chartedsails.com) - Sailing analytics app, importing GPS data, iOS and Android.
 - [Citizen Sea](https://www.hubocean.earth/citizen-sea) - Citizen science marine biology app, iOS and Android.
