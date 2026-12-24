@@ -30,8 +30,8 @@
   "devDependencies": {
     "@astrojs/markdown-remark": "7.3.10",
     "@astrojs/sitemap": "^3.7.6",
-    "@astrojs/starlight": "^0.43.1",
-    "astro": "^7.4.13",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.3",
     "exceljs": "^4.4.0",
     "github-slugger": "2.0.0",
     "hast-util-to-string": "3.0.1",
