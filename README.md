@@ -126,6 +126,7 @@ Open source, crowd-sourced and volunteer charts and other data sources.
 - [OpenTide](https://opentide.io) - Crowd sourced tidal data, with SignalK plugin.
 - [OpenWaters](https://openwaters.io) - Open source nautical web map tiles: [Seamap](https://openwaters.io/charts/seamap), a chart style rendered weekly from OpenStreetMap seamarks, [AISCast](https://openwaters.io/ais/), [Sky Almanac](https://openwaters.io/sky/), [CrowdDepth](https://openwaters.io/bathymetry/crowd-depth/) and [Seascape](https://openwaters.io/charts/seascape), global bathymetry merged from GEBCO and regional open sources. Plus tide predictions.
 - [S-100](https://iho.int/en/s-100-universal-hydrographic-data-model) - Universal hydrographic data model, from the IHO (International Hydrographic Organization).
+- [Sea Distance Calculator](https://seadistancecalculator.com) - Port-to-port distance estimates in nautical miles and passage times at a chosen speed in knots. Free, runs in browser.
 
 <!-- --8<-- [end:charts] -->
 
