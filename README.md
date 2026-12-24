@@ -218,6 +218,7 @@ Software projects for boats, with recent commits as of 2026. See also the [ESP32
 - [Boat Instrument](https://github.com/philseeley/boatinstrument) - Cross platform instrument for display SignalK data on Android, iOS, Linux(ARM/X86/AMD/RPi), macOS and Windows.
 - [eInk Labels for SignalK](https://github.com/rhizomatics/signalk-einklabel-plugin) - SignalK plugin to send SignalK path data or API results to an BLE eInk Electronic Shelf Label using simple SVG templates. Optional add-on plugin for AI generated screens.
 - [Homebridge SignalK](https://github.com/Krillle/homebridge-signalk) - Homebridge plugin exposing SignalK batteries, tanks, temperatures and switching to Apple HomeKit.
+- [hq-stats](https://github.com/rhizomatics/hq-stats) - Downloads, page views, GitHub stats and SignalK registry data collection for SignalK plugin developers, with optional analysis web pages suitable for static web site.
 - [Kip](https://github.com/mxtommy/Kip) - SignalK dashboard / instrument display.
 - [OpenFairWind](https://github.com/OpenFairWind) - Alternative user interface, QT based, *FairwindSK* for SignalK on macOS, Windows, Linux, Android, iPhoje and iPad.
 - [pysk](https://github.com/ph1l/pysk) - Terminal (ncurses) client to display streaming SignalK data, last updated 2022.
