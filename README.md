@@ -110,6 +110,7 @@ Video channels from YouTube and elsewhere for boat tech projects.
 Open source, crowd-sourced and volunteer charts and other data sources.
 
 - [Admiralty Datahub](https://datahub.admiralty.co.uk) - API portal for the UK Hydrographic Office.
+- [AISMesh](https://aismesh.com/) - Community network of AIS receiving stations. Feed it from your own receiver and a qualifying station gets the worldwide feed by API, updated every minute, for personal, non-commercial use.
 - [Antares Charts](https://www.antarescharts.co.uk) - Volunteer project for charting and pilotage of West Coast Scotland.
 - [boat.vin HIN decoder](https://boat.vin/hin) - Free lookup that decodes a hull identification number (builder, serial number, model year) and checks whether the hull has been through a US or Canadian salvage auction.
 - [Boat Polars](https://www.boatpolars.com) - Catalogue of known boat polars, and analytical tools.
