@@ -118,6 +118,7 @@ Open source, crowd-sourced and volunteer charts and other data sources.
 - [Citizen Sea](https://www.hubocean.earth/citizen-sea) - Citizen science marine biology app, iOS and Android.
 - [C-Map](https://www.c-map.com/) - Global coastal, ocean, inland mapping and bathymetry. Mobile plotter, weather, route plotting mobile app for iOS and Android with free and premium options.
 - [ENC Coverage Catalogue](https://iho.maps.arcgis.com) - Global catalogue of ENC (Electronic Navigation Chart) references.
+- [Gangway AIS](https://gangwayais.com/) - Live chart of vessels from its own AIS receiving stations and volunteer feeders, with port calls and waiting at anchor. Free to view on the web and in the iPhone app. Anyone with a receiver can feed it with a free station key, and the station keeps its own name and page.
 - [Mapterhorn](https://mapterhorn.com) - Open Source terrain tiles for interactive web map visualizations.
 - [Meltemus Polars Archive](https://download.meltemus.com/polars/) - Owner generated polars from users of qtVLM app, and SailGrib sourced.
 - [Nautical Chart Catalogs](https://chartcatalogs.github.io) - Machine readable index of free to use nautical charts.
