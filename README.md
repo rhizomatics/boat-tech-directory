@@ -613,6 +613,7 @@ See also [Open Source](#open-source-projects).
 - [Moody UK Spares](https://www.moody-yachts.co.uk/our-services/spares) - Post 2007 boats only.
 ### General
 - [FitsMyBoat](https://www.fitsmyboat.com/) - Look up marine equipment by manufacturer part number and compare available retailer offers with a free account. Boat-model fitment coverage is still limited. Includes an [MCP server](https://www.fitsmyboat.com/docs/mcp) with affliate links.
+- [MarineFS cable cut planner](https://marinefs.co/blogs/buying-guides/pacer-12-2-duplex-boat-cable) - Free tool for planning up to eight unbroken runs of 12/2 (twin-core AWG12) boat cable.
 
 <!-- --8<-- [end:servicing] -->
 
