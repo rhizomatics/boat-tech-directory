@@ -1,4 +1,4 @@
-<!--lint disable awesome-git-repo-age-->
+ce<!--lint disable awesome-git-repo-age-->
 # Boat Tech Directory
 [![boat tech directory](https://boat-tech-directory.rhizomatics.org.uk/images/badge.svg)](https://boat-tech-directory.rhizomatics.org.uk) <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0<img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"></a> [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re)
 
@@ -127,6 +127,7 @@ Open source, crowd-sourced and volunteer charts and other data sources.
 - [OpenSeaMap](https://www.openseamap.org/index.php?id=openseamap&L=1) - Open sourced charts, in English, German, Spanish, French, Italian, Russian and Arabic.
 - [OpenTide](https://opentide.io) - Crowd sourced tidal data, with SignalK plugin.
 - [OpenWaters](https://openwaters.io) - Open source nautical web map tiles: [Seamap](https://openwaters.io/charts/seamap), a chart style rendered weekly from OpenStreetMap seamarks, [AISCast](https://openwaters.io/ais/), [Sky Almanac](https://openwaters.io/sky/), [CrowdDepth](https://openwaters.io/bathymetry/crowd-depth/) and [Seascape](https://openwaters.io/charts/seascape), global bathymetry merged from GEBCO and regional open sources. Plus tide predictions.
+- [Performance Polars](https://signalk-datalab.rhizomatics.org.uk/notebooks/try-performance-polars/) - Live notebook for displaying and comparing performance polars.
 - [S-100](https://iho.int/en/s-100-universal-hydrographic-data-model) - Universal hydrographic data model, from the IHO (International Hydrographic Organization).
 - [Sea Distance Calculator](https://seadistancecalculator.com) - Port-to-port distance estimates in nautical miles and passage times at a chosen speed in knots. Free, runs in browser.
 
