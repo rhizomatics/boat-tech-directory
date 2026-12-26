@@ -1,0 +1,39 @@
+---
+// At the top of What's Hot: the SignalK server releases of the last 30 days, from
+// generated/signalk-server.json (../../scripts/build-signalk-server.mjs), and their biggest new
+// features. ./PageTitle.astro leaves it out when there's no release.
+//
+// Feature titles are contributors' pull request titles: Astro escapes them here.
+import PageHero from "./PageHero.astro";
+import { recentServerReleases } from "../recent-server-releases.mjs";
+
+const { releases, highlights, moreFeatures, fixes } = recentServerReleases()!;
+const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const more = [
+  moreFeatures > 0 && `${moreFeatures} more new ${moreFeatures === 1 ? "feature" : "features"}`,
+  fixes > 0 && `${fixes} ${fixes === 1 ? "fix" : "fixes"}`,
+].filter(Boolean);
+---
+
+<PageHero id="server-release-title" eyebrow="New server release" title={`SignalK server ${releases[0].version} is out`}>
+  <p>
+    {
+      releases.map(({ version, date, url }, i) => (
+        <>
+          {i > 0 && " · "}
+          <a href={url}>{version}</a> on {day.format(new Date(date))}
+        </>
+      ))
+    }
+  </p>
+  {
+    highlights.length > 0 && (
+      <ul>
+        {highlights.map(({ text, url }) => (
+          <li>{url ? <a href={url}>{text}</a> : text}</li>
+        ))}
+      </ul>
+    )
+  }
+  {more.length > 0 && <p>Plus {more.join(" and ")}.</p>}
+</PageHero>

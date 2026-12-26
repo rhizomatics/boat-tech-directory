@@ -1,0 +1,16 @@
+---
+// At the top of What's New: the Boat Tech Projects newsletter on Substack, whose monthly round-up
+// is drafted from the same data (../../scripts/build-newsletter.mjs).
+import PageHero from "./PageHero.astro";
+
+const newsletter = "https://automatedboat.substack.com";
+---
+
+<PageHero id="newsletter-title" eyebrow="Boat Tech Projects newsletter" title="Get what's new by email each month">
+  <p>
+    <a href={newsletter}>Boat Tech Projects</a> is the Substack newsletter that goes with this directory. Each month it rounds up
+    the new links, the new and busy SignalK plugins, and SignalK server updates.{" "}
+    <a href={`${newsletter}/subscribe`}>Subscribe by email</a>, or read it on the{" "}
+    <a href={newsletter}>web site</a> or in the Substack app.
+  </p>
+</PageHero>

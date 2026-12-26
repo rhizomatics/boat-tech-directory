@@ -56,6 +56,9 @@ jobs:
       # job does that), so that one test waits for release.yml.
       - run: npm run build
         working-directory: signalk-webapp
+        env:
+          # Reads the SignalK server's releases (site/scripts/build-signalk-server.mjs)
+          GH_TOKEN: ${{ github.token }}
       - run: node --test --test-skip-pattern="version is in step" "test/*.test.mjs"
         working-directory: signalk-webapp
 

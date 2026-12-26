@@ -7,6 +7,7 @@
 //   - the SignalK Plugin Registry (https://signalk.org/signalk-plugin-registry/), for the
 //     composite score, test results and GitHub stars
 //   - npm's downloads API, for live weekly, monthly and yearly downloads (see liveDownloads)
+//   - `npm audit`, for the 🛑 on packages the registry flags as critical (../src/signalk-audit.mjs)
 //
 // A "Top 50" page, the leaderboard, ranks the packages by their downloads over the last 12
 // months, leaving out the ones the server installs along with itself (see serverBundled). A
@@ -43,6 +44,9 @@ import {
   publisherUrl,
   sourceUrl,
 } from "../src/signalk-format.mjs";
+import { fetchJson, sleep } from "../src/fetch-json.mjs";
+import { BADGE_KEY, scoreBadge } from "../src/score-badges.mjs";
+import { ownCriticals } from "../src/signalk-audit.mjs";
 
 const siteDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const docsDir = resolve(siteDir, "src/content/docs");
@@ -65,7 +69,6 @@ const REGISTRY_PAGE = "https://signalk.org/signalk-plugin-registry/";
 const DOWNLOADS_URL = "https://api.npmjs.org/downloads/range/last-year/";
 const PACKAGE_URL = "https://registry.npmjs.org/";
 const SERVER_PACKAGE = "signalk-server";
-const TIMEOUT_MS = 60_000;
 const ACTIVE_DAYS = 90;
 // The downloads API takes up to 128 unscoped names per request; scoped ones one at a time.
 const BULK_MAX = 128;
@@ -89,29 +92,6 @@ const DAY_MS = 24 * 3600 * 1000;
 
 const OFFICIAL = SIGNALK_GROUPS[0];
 const UNCATEGORIZED = SIGNALK_GROUPS.at(-1);
-
-const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-
-class HttpError extends Error {
-  constructor(url, status) {
-    super(`${url}: HTTP ${status}`);
-    this.status = status;
-  }
-}
-
-// Retries a throttled (429) or failed (5xx) request, waiting as long as Retry-After asks (at
-// most a minute), or backing off 5, 10, 20, 40s, so a busy npm slows the build rather than failing it.
-// The downloads API passes retryThrottled: false, to stop at the first 429 instead.
-async function fetchJson(url, attempts = 5, { retryThrottled = true } = {}) {
-  for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (res.ok) return res.json();
-    if (attempt >= attempts || (res.status !== 429 && res.status < 500) || (res.status === 429 && !retryThrottled))
-      throw new HttpError(url, res.status);
-    const retryAfter = Number(res.headers.get("retry-after"));
-    await sleep((retryAfter > 0 ? Math.min(retryAfter, 60) : 5 * 2 ** (attempt - 1)) * 1000);
-  }
-}
 
 // Weekly, monthly and yearly downloads from one /downloads/range/last-year response: its last
 // 7 and 30 days, which match npm's own last-week and last-month figures, and all 365. If the
@@ -306,7 +286,11 @@ async function loadPlugins() {
       if (list[i] && !shortlist.includes(list[i])) shortlist.push(list[i]);
     }
   }
-  const live = await liveDownloads(shortlist.map((p) => p.name));
+  // Together, as each takes a minute or so, mostly waiting.
+  const flagged = plugins.filter((p) => p.badges.includes("audit-critical"));
+  const [live, critical] = await Promise.all([liveDownloads(shortlist.map((p) => p.name)), ownCriticals(flagged)]);
+  for (const plugin of plugins) plugin.scoreBadge = scoreBadge({ score: plugin.score, critical: critical.has(plugin.name) });
+  console.log(`build-signalk-plugins: ${critical.size} of ${flagged.length} packages flagged as critical have one the server doesn't share`);
   let downloadsEnd = null;
   for (const plugin of plugins) {
     const sums = live.get(plugin.name);
@@ -373,7 +357,7 @@ const pageTitle = signalkPageTitle;
 const pageDescription = ({ name, description, plugins: members }) =>
   `${members.length} ${name === UNCATEGORIZED.name ? "uncategorized" : name} SignalK server plugins and webapps from the App Store. ${description}`;
 
-const scoreNote = `Scores out of 100 come from the [SignalK Plugin Registry](${REGISTRY_PAGE}), which installs, loads and activates each plugin on a real server, and checks its tests and security audit.`;
+const scoreNote = `Scores out of 100 come from the [SignalK Plugin Registry](${REGISTRY_PAGE}), which installs, loads and activates each plugin on a real server, and checks its tests and security audit. ${BADGE_KEY}`;
 
 for (const group of groups) {
   const { name, slug, description, plugins: members } = group;
@@ -609,6 +593,7 @@ const pluginJson = (p) => ({
   webapp: p.webapp,
   categories: categoryNames(p),
   score: p.score ?? null,
+  scoreBadge: p.scoreBadge,
   badges: p.badges,
   downloads: p.downloads
     ? { weekly: p.downloads.weekly, monthly: p.downloads.monthly ?? null, yearly: p.downloads.yearly ?? null }
@@ -622,7 +607,7 @@ const pluginJson = (p) => ({
 const json = {
   name: "SignalK Plugins",
   description:
-    "SignalK server plugins and webapps from the SignalK App Store, with App Store categories, SignalK Plugin Registry scores, npm downloads (last 7, 30 and, for the busiest, 365 days) and GitHub stars. `top` lists the most downloaded over the last 12 months (or, if `topBy` is `monthly`, 30 days), in order, and `hot` those released in the last two weeks by downloads last week, both leaving out packages the SignalK server installs along with itself (`serverBundled`); `publishers` totals the downloads `top` ranks by (`topBy`) by npm scope, or by npm user for unscoped packages. Deprecated packages are left out. Package descriptions are left out; see each package's npm page.",
+    "SignalK server plugins and webapps from the SignalK App Store, with App Store categories, SignalK Plugin Registry scores, npm downloads (last 7, 30 and, for the busiest, 365 days) and GitHub stars. `top` lists the most downloaded over the last 12 months (or, if `topBy` is `monthly`, 30 days), in order, and `hot` those released in the last two weeks by downloads last week, both leaving out packages the SignalK server installs along with itself (`serverBundled`); `publishers` totals the downloads `top` ranks by (`topBy`) by npm scope, or by npm user for unscoped packages. `scoreBadge` is `gold` for a score of 100, `silver` for 90 to 99, `bronze` for 80 to 89, `warning` for under 50, or `critical` for a critical vulnerability in its dependencies that the SignalK server doesn't share. Deprecated packages are left out. Package descriptions are left out; see each package's npm page.",
   homepage: `${SITE}/signalk-plugins/`,
   sources: ["https://registry.npmjs.org", "https://api.npmjs.org/downloads", REGISTRY_URL],
   generated: generated.toISOString(),

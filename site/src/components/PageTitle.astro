@@ -16,22 +16,29 @@
 // In the SignalK plugin build, the home page also has PluginBuildNote above the heroes: when this
 // offline copy was built, and that the plugin is released monthly.
 //
+// Two other pages have a hero of their own, always shown: What's Hot has ServerReleaseHero, when
+// there's been a SignalK server release in the last 30 days, and What's New has NewsletterHero.
+//
 // Also adds the sorting for the SignalK plugin leaderboards' tables (Top 50, What's Hot).
 import Default from "@astrojs/starlight/components/PageTitle.astro";
 import ChecklistsHero from "./ChecklistsHero.astro";
 import LeaderboardHero from "./LeaderboardHero.astro";
+import NewsletterHero from "./NewsletterHero.astro";
 import PluginBuildNote from "./PluginBuildNote.astro";
+import ServerReleaseHero from "./ServerReleaseHero.astro";
 import SignalkHero from "./SignalkHero.astro";
 import WhatsNewHero from "./WhatsNewHero.astro";
 import SortableTable from "./SortableTable.astro";
 import { SIGNALK_HOT, SIGNALK_TOP } from "../signalk-categories.mjs";
 import { signalkTopPublishers } from "../signalk-leaders.mjs";
 import { whatsNewCounts } from "../whats-new-counts.mjs";
+import { recentServerReleases } from "../recent-server-releases.mjs";
 
 const { id } = Astro.locals.starlightRoute;
 const isHome = id === "" || id === "index";
 const isPluginBuild = process.env.SIGNALK_PLUGIN_BUILD === "true";
 const isLeaderboard = [SIGNALK_TOP, SIGNALK_HOT].some(({ slug }) => id === `signalk-plugins/${slug}`);
+const isHot = id === `signalk-plugins/${SIGNALK_HOT.slug}`;
 const heroes = isHome
   ? [
       signalkTopPublishers(1).length > 0 && LeaderboardHero,
@@ -44,6 +51,8 @@ const heroes = isHome
 
 <Default />
 {isHome && isPluginBuild && <PluginBuildNote />}
+{isHot && recentServerReleases() && <ServerReleaseHero />}
+{id === "whats-new" && <NewsletterHero />}
 {isLeaderboard && <SortableTable />}
 {
   heroes.length > 0 && (
