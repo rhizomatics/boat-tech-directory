@@ -104,6 +104,9 @@ jobs:
 
       - name: Build webapp
         working-directory: signalk-webapp
+        env:
+          # Reads the SignalK server's releases (site/scripts/build-signalk-server.mjs)
+          GH_TOKEN: ${{ github.token }}
         run: npm run build
 
       # The package's metadata and the built site: offline links, mount path, What's New built

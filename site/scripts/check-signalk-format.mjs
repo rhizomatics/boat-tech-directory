@@ -7,7 +7,7 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import * as f from "../src/signalk-format.mjs";
 import { withoutPluginLists } from "../src/agent-safe.mjs";
 const md = await createMarkdownProcessor();
-const base = { name: "x", shortName: "x", scope: null, description: "d", version: "1.0.0", date: null, webapp: false, score: 50, sourceUrl: null };
+const base = { name: "x", shortName: "x", scope: null, description: "d", version: "1.0.0", date: null, webapp: false, score: 50, sourceUrl: null, scoreBadge: "gold" };
 const evilUrls = [
   'https://github.com/a/b" onmouseover="alert(1)',
   "https://evil.example/a <img src=x onerror=alert(1)>",
@@ -26,9 +26,9 @@ const check = async (label, plugin, options) => {
   // Real tags only (escaped text shows as &#x3C; and never matches "<").
   const problems = [];
   for (const [, tag, attrs] of html.matchAll(/<(\w+)([^>]*)>/g)) {
-    if (!["ul", "ol", "li", "a", "img", "em"].includes(tag)) problems.push(`tag <${tag}>`);
+    if (!["ul", "ol", "li", "a", "img", "em", "span"].includes(tag)) problems.push(`tag <${tag}>`);
     for (const [, attr, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
-      if (!["href", "src", "alt", "width", "height"].includes(attr) && !(tag === "ol" && attr === "start")) problems.push(`attr ${attr}`);
+      if (!["href", "src", "alt", "width", "height", "role", "title", "aria-label"].includes(attr) && !(tag === "ol" && attr === "start")) problems.push(`attr ${attr}`);
       if (attr === "start" && !/^\d+$/.test(value)) problems.push(`start ${value}`);
       if (attr === "href" && !/^https?:\/\//.test(value)) problems.push(`href ${value}`);
       if (attr === "src" && !value.startsWith("../../images/icons/")) problems.push(`src ${value}`);
@@ -49,7 +49,7 @@ const checkTable = async (label, plugin) => {
   for (const [, tag, attrs] of html.matchAll(/<(\w+)([^>]*)>/g)) {
     if (!["table", "thead", "tbody", "tr", "th", "td", "a", "img", "br", "span"].includes(tag)) problems.push(`tag <${tag}>`);
     for (const [, attr, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
-      if (!["href", "src", "alt", "width", "height", "class", "id", "scope", "data-sort", "data-value", "data-sortable", "aria-sort"].includes(attr)) problems.push(`attr ${attr}`);
+      if (!["href", "src", "alt", "width", "height", "class", "id", "scope", "data-sort", "data-value", "data-sortable", "aria-sort", "role", "title", "aria-label"].includes(attr)) problems.push(`attr ${attr}`);
       if (attr === "href" && !/^(?:https?:\/\/|\.\.\/[a-z0-9-]+\/$)/.test(value)) problems.push(`href ${value}`);
       if (attr === "src" && !value.startsWith("../../images/icons/")) problems.push(`src ${value}`);
       if (attr === "class" && !/^(?:leaderboard|trend-(?:up|down)|sr-only)$/.test(value)) problems.push(`class ${value}`);
@@ -67,15 +67,16 @@ for (const t of evilText) await checkTable(`table short name ${t.slice(0, 40)}`,
 for (const u of evilUrls) await checkTable(`table url ${u}`, { ...ranked, sourceUrl: f.sourceUrl(u) });
 // What's New's new plugins: Markdown, so only list, link and emphasis tags, and http(s) links
 // or links to a category page.
-const newPlugin = { name: "@a/b", description: "d", firstPublished: "2026-12-01", categoryLinks: [{ name: "AIS", slug: "ais" }] };
+const newPlugin = { name: "@a/b", description: "d", scoreBadge: null, firstPublished: "2026-12-01", categoryLinks: [{ name: "AIS", slug: "ais" }] };
 const checkNew = async (label, plugin, categoryBase) => {
   const line = f.formatNewPlugin(plugin, categoryBase);
   if (line === null) return;
   const html = (await md.render(line)).code;
   const problems = [];
   for (const [, tag, attrs] of html.matchAll(/<(\w+)([^>]*)>/g)) {
-    if (!["ul", "li", "a", "em"].includes(tag)) problems.push(`tag <${tag}>`);
+    if (!["ul", "li", "a", "em", "span"].includes(tag)) problems.push(`tag <${tag}>`);
     for (const [, attr, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
+      if (["role", "title", "aria-label"].includes(attr)) continue;
       if (attr !== "href") problems.push(`attr ${attr}`);
       // Bare http(s) URLs in a description are autolinked, as on the category pages.
       else if (!/^(?:https?:\/\/|\.\.\/(?:signalk-plugins\/)?[a-z0-9-]+\/$)/.test(value)) problems.push(`href ${value}`);
@@ -105,7 +106,7 @@ expect("count 0", f.parseCount(0), 0);
 expect("count 4475", f.parseCount(4475), 4475);
 expect(
   "category entry",
-  f.formatEntry(ranked).replace(/<img[^>]*>/, "ICON"),
+  f.formatEntry({ ...ranked, scoreBadge: null }).replace(/<img[^>]*>/, "ICON"),
   "- ICON [x](https://www.npmjs.com/package/x) - d *(v1.0.0, updated 1 Dec 2026, score 50, 1,234 downloads/week, 9 stars)*",
 );
 for (const u of ["", "a b", "<x>", "a\"b", null, 42]) expect(`user ${u}`, f.parseUser(u), null);
@@ -146,6 +147,9 @@ expect(
   f.formatNewPlugin(newPlugin),
   "- [@a/b](https://www.npmjs.com/package/@a/b) - d *(first published 1 Dec 2026, in [AIS](../signalk-plugins/ais/))*",
 );
+for (const t of [...evilText, "constructor", "__proto__", {}, 1]) expect(`badge ${String(t).slice(0, 40)}`, f.formatNewPlugin({ ...newPlugin, scoreBadge: t }), f.formatNewPlugin(newPlugin));
+expect("new plugin badge", f.formatNewPlugin({ ...newPlugin, scoreBadge: "critical" }).includes(">🛑</span> - d"), true);
+expect("table badge", f.formatLeaderboard([ranked]).includes(">🥇</span>"), true);
 expect("new plugin other base", f.formatNewPlugin(newPlugin, "../").includes("](../ais/)"), true);
 expect("new plugin bad base", f.formatNewPlugin(newPlugin, "javascript:"), null);
 // What's New's agent copies: the SignalK Plugins lists go, everything else stays.

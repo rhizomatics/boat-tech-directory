@@ -31,18 +31,16 @@
 //
 // Must run *after* sync-readme.mjs, which wipes src/content/docs/ and writes the pages whose
 // entries this reads, and after build-signalk-plugins.mjs, for the new plugins.
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { extractEntries, isDirectoryPage } from "../src/directory-entries.mjs";
+import { ADVISORY, datedEntries, firstSeen, siteNews, urlKey } from "../src/readme-history.mjs";
 import { sections } from "../sections.mjs";
 import { CATEGORIES, SIGNALK_GROUPS, SIGNALK_NEW } from "../src/signalk-categories.mjs";
 import { formatNewPlugin, parseCount } from "../src/signalk-format.mjs";
 import { SIGNALK_HEADING } from "../src/agent-safe.mjs";
 
 const siteDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const repoDir = resolve(siteDir, "..");
 const docsDir = resolve(siteDir, "src/content/docs");
 const pagePath = resolve(docsDir, "whats-new.md");
 const pluginsPath = resolve(siteDir, "generated/signalk-plugins.json");
@@ -56,112 +54,6 @@ const DESCRIPTION = "New entries in the Boat Tech Directory, and new features an
 // The page shows this many days of additions; the feed the latest FEED_ITEMS of them.
 const PAGE_DAYS = 90;
 const FEED_ITEMS = 50;
-const REPO = "https://github.com/rhizomatics/boat-tech-directory";
-const ADVISORY = /\b(?:CVE-\d{4}-\d{4,}|GHSA(?:-[23456789cfghjmpqrvwx]{4}){3})\b/gi;
-
-// Link URLs compare without scheme, "www.", case or a trailing slash; names without case.
-const urlKey = (url) =>
-  "u:" +
-  url
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .replace(/\/+$/, "");
-const nameKey = (name) => "n:" + name.trim().toLowerCase().replace(/\s+/g, " ");
-
-// A list item's first Markdown link: [text](url).
-const LIST_LINK = /^\s*[-*+]\s+.*?\[([^\]]+)\]\(([^)\s]+)/;
-
-const git = (...args) => execFileSync("git", args, { cwd: repoDir, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-
-// key -> Date first added, from every commit that touched README.md, oldest first.
-function firstSeen() {
-  if (git("rev-parse", "--is-shallow-repository").trim() === "true") throw new Error("shallow clone");
-  const log = git("log", "--reverse", "--no-renames", "--format=%x00%cI", "-p", "--unified=0", "--", "README.md");
-  const seen = new Map();
-  let firstDay = null;
-  for (const commit of log.split("\0").slice(1)) {
-    const newline = commit.indexOf("\n");
-    const date = new Date(commit.slice(0, newline).trim());
-    if (!Number.isFinite(date.getTime())) continue;
-    const day = date.toISOString().slice(0, 10);
-    firstDay ??= day;
-    for (const line of commit.slice(newline + 1).split("\n")) {
-      if (!line.startsWith("+") || line.startsWith("+++")) continue;
-      const match = line.slice(1).match(LIST_LINK);
-      if (!match) continue;
-      // The import day counts as "always there", not new.
-      const when = day === firstDay ? null : date;
-      for (const key of [urlKey(match[2]), nameKey(match[1])]) if (!seen.has(key)) seen.set(key, when);
-    }
-  }
-  return seen;
-}
-
-// Site news from commit trailers, and security fixes from advisory ids: [{ kind, text, added, link }].
-const FIELD = "\x1f";
-const LIST = "\x1e";
-// Commits whose every change is under signalk-webapp/.
-function pluginOnlyCommits() {
-  const hashes = (...pathspec) => git("log", "--no-merges", "--format=%H", "--", ...pathspec).split("\n").filter(Boolean);
-  const elsewhere = new Set(hashes(".", ":(exclude)signalk-webapp"));
-  return new Set(hashes("signalk-webapp").filter((hash) => !elsewhere.has(hash)));
-}
-
-function siteNews() {
-  const pluginOnly = pluginOnlyCommits();
-  const format = ["%H", "%cI", "%s", `%(trailers:key=Site-News,valueonly,separator=%x1e)`, `%(trailers:key=Security,valueonly,separator=%x1e)`, "%B"].join("%x1f");
-  const news = [];
-  for (const record of git("log", "-z", `--format=${format}`).split("\0")) {
-    const [hash, date, subject, features, fixes, message] = record.replace(/^\n/, "").split(FIELD);
-    const committed = new Date(date);
-    if (!/^[0-9a-f]{40}$/.test(hash ?? "") || !Number.isFinite(committed.getTime())) continue;
-    if (pluginOnly.has(hash)) continue;
-    const link = `${REPO}/commit/${hash}`;
-    const add = (kind, value) => {
-      const match = value.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/s);
-      const text = (match ? match[2] : value).replace(/\s+/g, " ").trim();
-      const dated = match ? new Date(`${match[1]}T12:00:00Z`) : committed;
-      if (text) news.push({ kind, text, added: Number.isFinite(dated.getTime()) ? dated : committed, link, hash });
-    };
-    for (const value of features ? features.split(LIST) : []) add("feature", value);
-    const securityTrailers = fixes ? fixes.split(LIST) : [];
-    for (const value of securityTrailers) add("security", value);
-    // Merge commits repeat their branch's messages ("Merge pull request ... CVE-..."): skip them.
-    if (!securityTrailers.length && !/^Merge /.test(subject) && (message ?? "").match(ADVISORY)) add("security", subject);
-  }
-  return news;
-}
-
-function parseFrontmatter(raw) {
-  const match = raw.match(/^---\n([\s\S]*?)\n---\n/);
-  if (!match) return { title: "", body: raw };
-  const title = match[1].match(/title:\s*"((?:[^"\\]|\\.)*)"/)?.[1] ?? "";
-  return { title, body: raw.slice(match[0].length) };
-}
-
-// Every directory entry on the generated pages, with the date it was first added (or null).
-function datedEntries(seen) {
-  const entries = [];
-  for (const file of readdirSync(docsDir).sort()) {
-    const slug = file.replace(/\.md$/, "");
-    if (!file.endsWith(".md") || !isDirectoryPage(slug)) continue;
-    const { title, body } = parseFrontmatter(readFileSync(resolve(docsDir, file), "utf8"));
-    for (const entry of extractEntries(body)) {
-      if (!entry.href || entry.href.startsWith("#")) continue;
-      const dates = [seen.get(nameKey(entry.name)), seen.get(urlKey(entry.href))];
-      // Known under either key with no date means it was there from the start.
-      if (dates.includes(null)) continue;
-      const known = dates.filter(Boolean);
-      if (!known.length) continue;
-      const added = new Date(Math.min(...known.map((d) => d.getTime())));
-      const where = [title, ...entry.category.filter((h) => h && h !== title)].join(" › ");
-      entries.push({ ...entry, slug, where, added });
-    }
-  }
-  return entries.sort((a, b) => b.added - a.added || a.name.localeCompare(b.name));
-}
 
 const escapeXml = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);

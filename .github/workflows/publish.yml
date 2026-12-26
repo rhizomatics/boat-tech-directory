@@ -47,6 +47,8 @@ jobs:
         working-directory: site
         env:
           AGENTREADY_SUBMIT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          # Reads the SignalK server's releases (scripts/build-signalk-server.mjs)
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site/dist

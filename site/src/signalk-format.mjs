@@ -10,6 +10,7 @@
 // - URLs must parse as http(s), and are re-serialised (which percent-encodes quotes,
 //   spaces and angle brackets) and HTML-escaped into attributes
 import { faviconFor } from "./favicons.mjs";
+import { badgeHtml } from "./score-badges.mjs";
 
 // npm package names: optional @scope/, then URL-safe characters only. Uppercase is allowed for
 // legacy packages; nothing that needs escaping in a URL path or Markdown link text.
@@ -57,7 +58,7 @@ function flatText(text, max = MAX_DESCRIPTION) {
 export const plainText = (text) => flatText(text);
 
 // Escape everything that could start Markdown syntax or HTML in a line of free text.
-export const escapeMarkdown = (text) => flatText(text).replace(/[\\`*_[\]<>|#&~!]/g, "\\$&");
+export const escapeMarkdown = (text, max) => flatText(text, max).replace(/[\\`*_[\]<>|#&~!]/g, "\\$&");
 
 // The App Store's own keywords are shown as `webapp` and `categories` instead.
 const STRUCTURAL_KEYWORDS = new Set(["signalk-node-server-plugin", "signalk-webapp", "signalk-embeddable-webapp"]);
@@ -115,7 +116,7 @@ export const formatDate = (date) => dateFormat.format(date);
  * @param {{ name: string, shortName: string, scope: string | null, description: string,
  *   version: string, date: Date | null, webapp: boolean, score?: number,
  *   downloads?: { weekly: number, monthly?: number } | null, stars?: number,
- *   sourceUrl: string | null }} plugin  already validated by the caller (see parseName etc.)
+ *   sourceUrl: string | null, scoreBadge?: string | null }} plugin  already validated by the caller (see parseName etc.)
  */
 export function formatEntry(plugin) {
   const { name, shortName, scope, description, version, date, webapp, score, downloads, stars, sourceUrl: source } = plugin;
@@ -137,7 +138,7 @@ export function formatEntry(plugin) {
     const content = host ? icon(host.icon, `Source on ${host.site}`) : "Source";
     link = ` <a href="${escapeHtml(source)}">${content}</a>`;
   }
-  return `- ${icon("npm.svg", "")} [${escapeMarkdown(shortName)}](${npmUrl})${text} *(${facts.join(", ")})*${publisher}${link}`;
+  return `- ${icon("npm.svg", "")} [${escapeMarkdown(shortName)}](${npmUrl})${badgeHtml(plugin.scoreBadge)}${text} *(${facts.join(", ")})*${publisher}${link}`;
 }
 
 // One new plugin on the What's New page (scripts/build-whats-new.mjs), read back from the
@@ -145,7 +146,7 @@ export function formatEntry(plugin) {
 // and the description is escaped like any other npm text. Returns null if it doesn't check out.
 /**
  * @param {{ name: unknown, description?: unknown, firstPublished?: unknown,
- *   categoryLinks?: Array<{ name: string, slug: string }> }} plugin
+ *   scoreBadge?: unknown, categoryLinks?: Array<{ name: string, slug: string }> }} plugin
  * @param {"../signalk-plugins/" | "../"} categoryBase  where the category pages are, from the page
  *   the entry is on: What's New, or the New Plugins page beside them
  * @returns {string | null}
@@ -161,7 +162,7 @@ export function formatNewPlugin(plugin, categoryBase = "../signalk-plugins/") {
     .map(({ name, slug }) => `[${escapeMarkdown(name)}](${categoryBase}${slug}/)`)
     .join(", ");
   // NPM_NAME leaves nothing to encode in the URL or escape in the link text.
-  return `- [${plugin.name}](https://www.npmjs.com/package/${plugin.name})${text} *(first published ${formatDate(day)}${categories ? `, in ${categories}` : ""})*`;
+  return `- [${plugin.name}](https://www.npmjs.com/package/${plugin.name})${badgeHtml(plugin.scoreBadge)}${text} *(first published ${formatDate(day)}${categories ? `, in ${categories}` : ""})*`;
 }
 
 // Who publishes a package: its npm scope ("@signalk"), or for an unscoped one, the npm user
@@ -230,7 +231,7 @@ const LEADERBOARD_COLUMNS = [
         source = ` <a href="${escapeHtml(p.sourceUrl)}">${host ? icon(host.icon, `Source on ${host.site}`) : "Source"}</a>`;
       }
       // NPM_NAME leaves nothing to encode in the URL.
-      return [`<a href="https://www.npmjs.com/package/${p.name}">${escapeHtml(flatText(p.shortName))}</a>${source}`];
+      return [`<a href="https://www.npmjs.com/package/${p.name}">${escapeHtml(flatText(p.shortName))}</a>${badgeHtml(p.scoreBadge)}${source}`];
     },
   ],
   ["Downloads/year", "desc", (p) => [p.downloads.yearly === undefined ? "" : formatCount(p.downloads.yearly), p.downloads.yearly ?? ""]],
@@ -275,7 +276,7 @@ const LEADERBOARD_COLUMNS = [
  * @param {Array<{ name: string, shortName: string, scope: string | null, publisher?: string | null,
  *   categoryLinks: Array<{ name: string, slug: string }>, version: string, date: Date | null,
  *   score?: number, stars?: number, downloads: { weekly: number, monthly?: number, yearly?: number },
- *   sourceUrl: string | null }>} plugins
+ *   sourceUrl: string | null, scoreBadge?: string | null }>} plugins
  */
 export function formatLeaderboard(plugins) {
   const head = LEADERBOARD_COLUMNS.map(

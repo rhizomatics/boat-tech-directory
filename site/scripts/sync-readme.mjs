@@ -10,7 +10,9 @@ import { faviconFor } from "../src/favicons.mjs";
 const siteDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const rootDir = resolve(siteDir, "..");
 
-const readme = readFileSync(resolve(rootDir, "README.md"), "utf8");
+// Editor's picks are marked with a comment (src/readme-history.mjs), only for the newsletter: off
+// the site altogether, its page source and agent copies included.
+const readme = readFileSync(resolve(rootDir, "README.md"), "utf8").replace(/[ \t]*<!--\s*editors?-pick\b[\s\S]*?-->/gi, "");
 
 // Extract each `<!-- --8<-- [start:X] --> ... <!-- --8<-- [end:X] -->` marked section.
 const sections = new Map();

@@ -52,10 +52,13 @@ npm run preview   # serve site/dist/
    - `public/signalk-plugins.json`, the same data with npm keywords, badges and test status, for agents (linked from `llms.txt`). It leaves out package descriptions, which any npm author controls, to keep prompt injection away from agents. For the same reason the category pages aren't listed in `llms.txt`, and are dropped from `llms-small.txt` and `llms-full.txt` (`trimLlmsFull` in `astro.config.mjs`).
    - `generated/signalk-plugins.json`, unpublished and with descriptions, for the pages' schema.org JSON-LD (`src/components/Head.astro`)
 
+   An emoji after each package's name, with hover text, grades it by its registry score: 🥇 100, 🥈 90 to 99, 🥉 80 to 89, ⚠️ under 50 (`src/score-badges.mjs`). 🛑 replaces it if the package has a critical vulnerability in its dependencies. The registry flags those, but many come from a dependency the SignalK server has too, so `src/signalk-audit.mjs` runs `npm audit` on each flagged package and on the latest `signalk-server`, and leaves out any the server shares, unless the package depends on the vulnerable one directly. It only resolves the dependency tree, installing nothing. If a package can't be audited, the registry's flag stands.
+
    Downloads come from one 365-day range request per bulk batch of unscoped packages, or per scoped package, which gives the week, month and year at once. Only the packages that could make the leaderboards or the feed are fetched, scoped ones capped at 12, two seconds apart, and the first throttled (429) answer ends them without a retry; the rest keep npm search's figures. A longer horizon than a year isn't attempted, because it would take several requests per package.
 
-   The npm and registry data is untrusted, and the offline copy is served from the boat's SignalK server, so `src/signalk-format.mjs` validates names, versions and URLs and escapes all free text before it reaches a page. `npm test` (`scripts/check-signalk-format.mjs`, also run by the publish workflow) feeds poisoned values through it and Astro's Markdown renderer. Categories follow the server's own rules, ported into `src/signalk-categories.mjs`, which also sets the page order used by the sidebar. Re-port it if the server's `src/categories.ts` changes. If the fetch fails, it writes a placeholder page and the build carries on. These pages aren't directory entries, so they're left out of the A–Z index, `directory.json` and `llms-small.txt`.
-4. `build-whats-new`: `scripts/build-whats-new.mjs` writes the What's New page and its RSS feed, `public/rss.xml`, from git history. There's nothing to keep up by hand:
+   The npm and registry data is untrusted, and the offline copy is served from the boat's SignalK server, so `src/signalk-format.mjs` validates names, versions and URLs and escapes all free text before it reaches a page. `npm test` (also run by the publish workflow) includes `scripts/check-signalk-format.mjs`, which feeds poisoned values through it and Astro's Markdown renderer. Categories follow the server's own rules, ported into `src/signalk-categories.mjs`, which also sets the page order used by the sidebar. Re-port it if the server's `src/categories.ts` changes. If the fetch fails, it writes a placeholder page and the build carries on. These pages aren't directory entries, so they're left out of the A–Z index, `directory.json` and `llms-small.txt`.
+4. `build-signalk-server`: `scripts/build-signalk-server.mjs` reads the SignalK server's GitHub releases of the last 30 days, and their biggest new features, for a hero at the top of What's Hot (`src/components/ServerReleaseHero.astro`). With no release, or if GitHub can't be reached, there's no hero. Features are ordered by the size of their pull request, which needs `GH_TOKEN`; the workflows set it, and without one they're in release order.
+5. `build-whats-new`: `scripts/build-whats-new.mjs` writes the What's New page and its RSS feed, `public/rss.xml`, from git history. There's nothing to keep up by hand:
    - **New entries.** An entry's date is the first commit that added a README list item with its link URL or name, whichever came first. Editing, moving, renaming or re-linking an entry doesn't make it new again, and entries from the README's first day of history (the original import) are never new.
    - **Site news.** Add a trailer to the commit message: `Site-News: <one line>` for a new feature or enhancement, `Security: <one line>` for a serious security fix. A trailer can start with a date (`Site-News: 2026-12-07 SignalK plugin leaderboard`) to backfill news from an earlier change. A commit that names a `CVE-…` or `GHSA-…` id anywhere in its message counts as a security fix without a trailer. Commits that change nothing outside `signalk-webapp/`, such as the monthly plugin release, are never site news: put news about the plugin on a commit that changes the site too.
 
@@ -63,10 +66,46 @@ npm run preview   # serve site/dist/
 
    It also writes `generated/whats-new.json`, the last 30 days' counts, for the home page's What's New hero (`src/components/WhatsNewHero.astro`), which takes turns with the others.
 
-   The page shows the last 90 days. Each month lists the new entries under the site's own sections, in sidebar order, then a SignalK Plugins heading, then a Boat Tech Directory heading for the site news. The RSS feed has the latest 50 entries and site news, without plugins; the feed the latest 50 items. It needs the full history, so the publish workflow checks out with `fetch-depth: 0`; in a shallow clone it writes a placeholder page and no feed.
-5. `build-terms-index`: `scripts/build-terms-index.mjs` builds the A–Z index page from every directory entry.
+   The page has a hero for the [newsletter](#newsletter) (`src/components/NewsletterHero.astro`). It shows the last 90 days. Each month lists the new entries under the site's own sections, in sidebar order, then a SignalK Plugins heading, then a Boat Tech Directory heading for the site news. The RSS feed has the latest 50 entries and site news, without plugins; the feed the latest 50 items. It needs the full history, so the publish workflow checks out with `fetch-depth: 0`; in a shallow clone it writes a placeholder page and no feed.
+6. `build-terms-index`: `scripts/build-terms-index.mjs` builds the A–Z index page from every directory entry.
 
 The section list, in order, lives in `site/sections.mjs`. A section's optional `emoji` is shown before its label in the sidebar only, hidden from screen readers. Both the sidebar (`astro.config.mjs`) and the home page's "Sections" list are generated from it, so add or rename a section there. A section's `children` appear indented under it in the sidebar, and can nest further. A child with `heading` is shown under that heading of its parent's outline instead, and the parent's outline stays open while you're on any page below it, as SignalK Plugins is under Open Source Projects' SignalK heading. The nav is rendered by `src/components/Sidebar.astro`; the home page lists top-level sections only.
+
+### Newsletter
+
+[Boat Tech Projects](https://automatedboat.substack.com), the Substack newsletter, has a monthly What's New in Boat Tech and, each January, The Year in SignalK. Both are drafted from the site's own data, then edited and posted by hand. `.github/workflows/newsletter.yml` writes the drafts:
+
+- **1st of the month**: last month's new entries by section, editor's picks, SignalK server releases, the 10 most downloaded new plugins, the 10 busiest established ones with a new release, and site news.
+- **3 January**: last year's most downloaded new plugins, the biggest changes in the SignalK server, and editor's picks. How many plugins isn't fixed: the list is cut at the biggest drop in downloads between the 3rd and 25th, then a second group, Also popular, at the next one. The log shows the figures around both cuts.
+
+To post one:
+
+1. Each draft opens an issue assigned to the maintainer. Download the HTML file it links to (it's also under Artifacts on the workflow's run).
+2. Open it in a browser, and use its buttons to copy the title, subtitle and article into a new Substack post.
+3. Replace each ✏️ with your own words, edit the rest, post it, and close the issue.
+
+The run's summary page shows the draft too. For another month or year, run the workflow by hand with a period, or draft it locally into `site/generated/newsletter/`:
+
+```bash
+cd site
+export GH_TOKEN=$(gh auth token)
+npm run newsletter              # last month
+npm run newsletter -- 2026-12   # a month
+npm run newsletter -- 2026      # The Year in SignalK
+```
+
+The plugins are always as of now, so draft a month soon after it ends.
+
+#### Editor's picks
+
+To pick out an entry for the newsletter, put a comment at the end of its line in `README.md`, with a note if you like:
+
+```markdown
+- [Name](https://example.org) - Description. <!-- editors-pick -->
+- [Name](https://example.org) - Description. <!-- editors-pick: Why I like it. -->
+```
+
+GitHub doesn't show it, though it's in the file's source for anyone who looks, and `sync-readme` takes it off the site altogether. Any entry can be picked, old or new. A new entry's pick goes in the draft for the month it was added, if it's marked by the 7th of the next month; any other goes in the month it was marked. Commit the mark in that month, as its date is the commit's.
 
 ### Publishing
 
