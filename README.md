@@ -142,7 +142,7 @@ Software projects for boats, with recent commits as of 2026. See also the [ESP32
 - [BlueBridge](https://github.com/miniwinwm/BlueBridge) - Android app integration with NMEA data via MQTT and Bluetooth.
 - [BoatHacks](https://github.com/BoatHacks) - SignalK and ESP32 projects, including Ollama for local AI.
 - [BoatyPi](https://github.com/davedoesdemos/BoatyPi) - Open source hardware/software for boat ePaper display.
-- [d3kOS](https://github.com/SkipperDon/d3kOS) - Raspberry Pi based navigation and automation platform.
+- [d3kOS](https://github.com/SkipperDon/d3kOS) - Raspberry Pi based navigation and automation platform, integrating SignalK, NMEA, AIS, CANBus and AI, includes [Forward Watch](https://github.com/SkipperDon/signalk-forward-watch) obstacle detection for SignalK.
 - [DiscoTime](https://github.com/cr/discotime/) - Time and lat/long dashboard for long distance passages.
 - [FrothFet](https://frothfet.com) - Open source hardware and software for digital switching boat DC loads.
 - [Galadriel Plotter](https://github.com/VladimirKalachikhin/Galadriel-map) - Raster based chartplotter for low power servers.
