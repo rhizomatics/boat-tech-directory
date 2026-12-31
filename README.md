@@ -223,10 +223,11 @@ Software projects for boats, with recent commits as of 2026. See also the [ESP32
 - [Homebridge SignalK](https://github.com/Krillle/homebridge-signalk) - Homebridge plugin exposing SignalK batteries, tanks, temperatures and switching to Apple HomeKit.
 - [hq-stats](https://github.com/rhizomatics/hq-stats) - Downloads, page views, GitHub stats and SignalK registry data collection for SignalK plugin developers, with optional analysis web pages suitable for static web site.
 - [Kip](https://github.com/mxtommy/Kip) - SignalK dashboard / instrument display.
-- [OpenFairWind](https://github.com/OpenFairWind) - Alternative user interface, QT based, *FairwindSK* for SignalK on macOS, Windows, Linux, Android, iPhoje and iPad.
+- [OpenFairWind](https://github.com/OpenFairWind) - Alternative user interface, QT based, *FairwindSK* for SignalK on macOS, Windows, Linux, Android, iPhoje and iPad. Plus [Outlook Guardian](https://openfairwind.github.io/S3-Outlook-Guardian/) talking annunciator.
 - [pysk](https://github.com/ph1l/pysk) - Terminal (ncurses) client to display streaming SignalK data, last updated 2022.
 - [SignalK](https://signalk.org) - Specification, implementation and community for boat data distribution and analysis.
 - [SignalK Applications and Solutions](https://signalk.org/solutions/) - SignalK Project's list of apps and other products with SignalK support.
+- [signalk-ha](https://github.com/SignalK/signalk-ha) - Home Assistant Marketplace integration from the SignalK team.
 - [Signal K Mobile](https://github.com/itemir/signalk_mobile) - Open source Ionic mobile app for iOS and Android, last updated 2018.
 <!--lint disable double-link-->
 - [SignalK Plugins](https://boat-tech-directory.rhizomatics.org.uk/signalk-plugins/) - Over 700 plugins and web apps from the SignalK *App Store*, by category, with registry scores. Rebuilt weekly from npm and the [SignalK Plugin Registry](https://signalk.org/signalk-plugin-registry/). Install via the SignalK built-in *App Store*.
