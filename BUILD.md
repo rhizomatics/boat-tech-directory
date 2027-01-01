@@ -155,7 +155,7 @@ It is the same site, built a second time with a different base path:
 
 ```bash
 cd signalk-webapp
-npm run build
+npm run build:webapp
 ```
 
 This runs, in order:
@@ -167,12 +167,16 @@ Internal links in generated pages are relative, not root-absolute, so they work 
 
 ### Tests
 
-`npm test` in `signalk-webapp/` runs `test/webapp.test.mjs` with Node's built-in test runner (nothing to install), after a build:
+`npm test` in `signalk-webapp/` runs the tests in `test/` with Node's built-in test runner (nothing to install), after a build. Without one, the built site's tests are skipped:
 
 - `package.json`: Appstore keywords and display name, its version in step with `package-lock.json` and with a `CHANGELOG.md` section, its screenshots and app icon present
 - the built site in `public/`: the home page's build note and no plugin hero, What's New built from history rather than the placeholder, the SignalK plugin pages fetched, every root-absolute URL under the mount path, every internal link resolving to a file in `public/`, nothing loaded from the internet (but the contributing page's badge), and the npm package holding only the built site, assets and docs
 
-`release.yml` runs them before staging the package, and `release-monthly.yml` before it tags (without the version test, as it sets the version after). The downloads (PDFs and spreadsheets) are included, so they are available offline too.
+`.github/workflows/signalk-ci.yml` runs them on every pull request. It then installs the package in the oldest and latest supported SignalK servers and runs `npm run test:integration` (`integration/server.test.mjs`), which checks that the server lists the plugin and serves its pages, icon and search.
+
+The [SignalK plugin registry](https://signalk.org/signalk-plugin-registry/) also runs `npm test`, for its score. It installs only `signalk-webapp/`'s own dependencies and has no network, so the site can't be built there and only the package's metadata and scripts are tested. It runs a script called `build` first if there is one, and gives up if that fails, which is why this one is `build:webapp`.
+
+`release.yml` runs the tests before staging the package, and `release-monthly.yml` before it tags (without the version test, as it sets the version after). The downloads (PDFs and spreadsheets) are included, so they are available offline too.
 
 ### Releasing
 

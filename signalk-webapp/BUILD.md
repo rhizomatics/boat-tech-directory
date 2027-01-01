@@ -22,7 +22,7 @@ The content here is a build output, not hand-edited. It's generated from the
 [`README.md`](../README.md). To refresh `public/` from the current README:
 
 ```
-npm run build
+npm run build:webapp
 npm test
 npm run lint
 npm run fmt

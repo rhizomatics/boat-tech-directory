@@ -32,12 +32,13 @@
     "assets"
   ],
   "scripts": {
-    "build": "npm --prefix ../site run build:signalk && node scripts/copy-public.mjs",
+    "build:webapp": "npm --prefix ../site run build:signalk && node scripts/copy-public.mjs",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint",
-    "prepublishOnly": "npm run build",
-    "test": "node --test \"test/*.test.mjs\""
+    "prepublishOnly": "npm run build:webapp",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:integration": "node --test integration/server.test.mjs"
   },
   "devDependencies": {
     "oxfmt": "^0.84.0",
