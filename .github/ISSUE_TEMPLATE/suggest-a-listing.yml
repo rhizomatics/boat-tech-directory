@@ -11,7 +11,10 @@ body:
     id: section
     attributes:
       label: Section
-      description: Where it fits best. Pick "Other" to suggest a new section.
+      description: >-
+        Where it fits best. Pick "Other" to suggest a new section. Charts and Data listings must cover a
+        region, not a single location, and have an API, downloads for a boat plotter, tablet or laptop, or integration
+        with SignalK or another marine platform.
       options:
         - Social - Blogs
         - Social - Vlogs
