@@ -30,12 +30,15 @@ Please ensure it meets these guidelines, and your change be live within hours.
 There are tide time, weather and harbour sites for almost every coastal town in the world, far too many to list. So that this section stays useful on board, a listing must cover a region, not a single location, and offer at least one of:
 
 - An API.
+- A mobile app for use on board.
 - Downloadable artefacts, such as charts or data files, for a boat plotter, tablet or laptop.
 - Integration with SignalK or another marine platform.
 
 Web pages that can only be read or printed, such as local tide tables, won't be accepted. Please say in the description which region it covers, and which of these it offers.
 
-A section for location-specific data may be added in future.
+Calculators and lookup tools for boats, such as passage distances or hull numbers, are fine without any of these.
+
+There are many tide apps, so they may get their own section or tighter criteria in future. A section for location-specific data may be added too.
 
 ## Show a Badge
 

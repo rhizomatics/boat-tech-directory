@@ -109,7 +109,7 @@ Video channels from YouTube and elsewhere for boat tech projects.
 
 Open source, crowd-sourced and volunteer charts and other data sources.
 
-Listings here must cover a region, not a single location, and have an API, downloads for a boat plotter, tablet or laptop, or integration with SignalK or another marine platform. See [Making Changes](https://boat-tech-directory.rhizomatics.org.uk/making_changes/#charts-and-data) for details.
+Listings here must cover a region, not a single location, and have an API, a mobile app for use on board, downloads for a boat plotter, tablet or laptop, or integration with SignalK or another marine platform. Boat calculators and lookup tools are welcome too. See [Making Changes](https://boat-tech-directory.rhizomatics.org.uk/making_changes/#charts-and-data) for details.
 
 - [Admiralty Datahub](https://datahub.admiralty.co.uk) - API portal for the UK Hydrographic Office.
 - [AISMesh](https://aismesh.com/) - Crowd-sourced network of AIS receiving stations, commercially run. Free to join: qualifying stations get the combined feed by API for personal, non-commercial use, and the operator may sell contributed data.
