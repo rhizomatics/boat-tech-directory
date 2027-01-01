@@ -23,6 +23,19 @@ Please ensure it meets these guidelines, and your change be live within hours.
 - New categories or improvements to the existing categorization are welcome.
 - Check your spelling and grammar.
 - The pull request and commit should have a useful title.
+- Charts and Data listings must meet the extra criteria below.
+
+### Charts and Data
+
+There are tide time, weather and harbour sites for almost every coastal town in the world, far too many to list. So that this section stays useful on board, a listing must cover a region, not a single location, and offer at least one of:
+
+- An API.
+- Downloadable artefacts, such as charts or data files, for a boat plotter, tablet or laptop.
+- Integration with SignalK or another marine platform.
+
+Web pages that can only be read or printed, such as local tide tables, won't be accepted. Please say in the description which region it covers, and which of these it offers.
+
+A section for location-specific data may be added in future.
 
 ## Show a Badge
 
