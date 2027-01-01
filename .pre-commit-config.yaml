@@ -55,6 +55,21 @@ repos:
       - id: bandit
         args: [--quiet]
         exclude: (^|/)tests?/
+  # The SignalK plugin's linter and formatter, at the versions in its package-lock.json (`npm ci` in signalk-webapp/ first)
+  - repo: local
+    hooks:
+      - id: oxlint
+        name: oxlint
+        entry: npm --prefix signalk-webapp run lint
+        language: system
+        files: ^signalk-webapp/
+        pass_filenames: false
+      - id: oxfmt
+        name: oxfmt
+        entry: npm --prefix signalk-webapp run fmt:check
+        language: system
+        files: ^signalk-webapp/
+        pass_filenames: false
   # Lints the workflows as CI's admin-actionlint.yml does, with the tools in mise.toml (hq policies/project_standards.md)
   - repo: local
     hooks:
