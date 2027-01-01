@@ -35,8 +35,8 @@ body:
     id: entry
     attributes:
       label: Listing line
-      description: "In the list's format: `* [Name](link) - Description.` Keep the description to a sentence; say if it's free, open source or paid."
-      placeholder: "* [Name](https://example.com) - One sentence on what it does for boat owners."
+      description: "In the list's format: `- [Name](link) - Description.` Keep the description to a sentence; say if it's free, open source or paid."
+      placeholder: "- [Name](https://example.com) - One sentence on what it does for boat owners."
     validations:
       required: true
   - type: textarea

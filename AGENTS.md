@@ -31,3 +31,15 @@ file lists any that differ:
 - Refresh dependencies and tools: `mise run refresh`
 
 <!-- hq:end -->
+
+## Commands in this repo
+
+There's no `package.json` at the root: run npm in `site/` (the web site) or `signalk-webapp/` (the SignalK webapp).
+[BUILD.md](BUILD.md) has the whole build.
+
+- Install: `npm ci` in `site/`, and in `signalk-webapp/` to release
+- Run the tests: `npm test` in `site/`; in `signalk-webapp/`, `npm run build && npm test`, as its tests check the built site
+- Build: `npm run build` in `site/` (the site, into `site/dist/`) or `signalk-webapp/` (the webapp, into `public/`)
+- Lint: `npx awesome-lint README.md` at the root, as CI does. There are no `lint`, `fmt` or coverage scripts.
+- Preview the site: `mise run site-preview`
+- Check links (slow, hits every listed site): `prek run lychee --hook-stage manual --all-files`

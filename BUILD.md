@@ -5,7 +5,7 @@ How the Boat Tech Directory web site and the SignalK webapp plugin are built and
 ## Overview
 
 ```text
-README.md, making_changes.md, docs/images/ ──sync-readme.mjs──────────┐
+README.md, contributing.md, docs/images/ ──sync-readme.mjs───────────┐
                                                                      ├─> site/src/content/docs/*.md ─> Astro Starlight ─┬─> site/dist/         ─> GitHub Pages
 ~/Documents/Boat/*.numbers ─sync_spreadsheets.py─> site/spreadsheets/*.xlsx ─build-spreadsheets.mjs─┘   (+ PDFs, downloads)   └─> site/dist-signalk/ ─> signalk-webapp/public/ ─> npm
    (maintainer's Mac only)        (committed)
@@ -39,7 +39,7 @@ npm run preview   # serve site/dist/
 
 `dev` and `build` first run, in order:
 
-1. `sync-readme`: `scripts/sync-readme.mjs` wipes `src/content/docs/` and regenerates a page per README section. It converts GitHub alerts (`> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`…, with an optional bold first line as the title) into Starlight asides, so call-outs render on both GitHub and the site. Markdown links to `https://boat-tech-directory.rhizomatics.org.uk/…` become relative links, so they also work in the SignalK plugin; `making_changes.md` keeps its absolute badge snippet. It also generates the making_changes page from `making_changes.md`, the home page from the README intro, and the 404 page, and copies `docs/images/`. It adds a favicon from `docs/images/icons/` in front of every link to a known host (GitHub, GitLab, Codeberg, npm, YouTube, Facebook, Wikipedia, PyPI, Substack); the mapping is `FAVICONS` in `src/favicons.mjs`, shared with the SignalK Plugins pages. `src/styles/custom.css` keeps these icons inline. Don't put icons in `README.md` itself.
+1. `sync-readme`: `scripts/sync-readme.mjs` wipes `src/content/docs/` and regenerates a page per README section. It converts GitHub alerts (`> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`…, with an optional bold first line as the title) into Starlight asides, so call-outs render on both GitHub and the site. Markdown links to `https://boat-tech-directory.rhizomatics.org.uk/…` become relative links, so they also work in the SignalK plugin; `contributing.md` keeps its absolute badge snippet. It also generates the making_changes page from `contributing.md`, the home page from the README intro, and the 404 page, and copies `docs/images/`. It adds a favicon from `docs/images/icons/` in front of every link to a known host (GitHub, GitLab, Codeberg, npm, YouTube, Facebook, Wikipedia, PyPI, Substack); the mapping is `FAVICONS` in `src/favicons.mjs`, shared with the SignalK Plugins pages. `src/styles/custom.css` keeps these icons inline. Don't put icons in `README.md` itself.
 2. `build-spreadsheets`: `scripts/build-spreadsheets.mjs` reads `spreadsheets/*.xlsx` and writes:
    - the Downloads section: an index page `downloads` plus `downloads/example-checklists`, `downloads/navigation-templates` and `downloads/nmea-wifi-gateways`
    - PDFs into `public/downloads/`: one per checklist, all checklists combined, and the tidal planner, which takes its column widths, shading and row heights from the spreadsheet
@@ -145,7 +145,7 @@ npm run sync-spreadsheets                         # convert changed sources
 uv run scripts/sync_spreadsheets.py --force       # convert everything
 ```
 
-To add a spreadsheet, add it to `sources.json` and run the sync. Then add a page builder to `build-spreadsheets.mjs` and a sidebar entry to `astro.config.mjs`.
+To add a spreadsheet, add it to `sources.json` and run the sync. Then add a page builder to `build-spreadsheets.mjs` and an entry under Downloads in `site/sections.mjs`, which the sidebar is generated from.
 
 ## SignalK webapp plugin
 
