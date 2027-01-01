@@ -109,7 +109,7 @@ Video channels from YouTube and elsewhere for boat tech projects.
 
 Open source, crowd-sourced and volunteer charts and other data sources.
 
-Listings here must cover a region, not a single location, and have an API, downloads for a boat plotter, tablet or laptop, or integration with SignalK or another marine platform. See [Making Changes](https://boat-tech-directory.rhizomatics.org.uk/making_changes/#charts-and-data) for details.
+Listings here must cover a region, not a single location, and have an API, a mobile app for use on board, downloads for a boat plotter, tablet or laptop, or integration with SignalK or another marine platform. Boat calculators and lookup tools are welcome too. See [Making Changes](https://boat-tech-directory.rhizomatics.org.uk/making_changes/#charts-and-data) for details.
 
 - [Admiralty Datahub](https://datahub.admiralty.co.uk) - API portal for the UK Hydrographic Office.
 - [AISMesh](https://aismesh.com/) - Crowd-sourced network of AIS receiving stations, commercially run. Free to join: qualifying stations get the combined feed by API for personal, non-commercial use, and the operator may sell contributed data.
@@ -130,7 +130,6 @@ Listings here must cover a region, not a single location, and have an API, downl
 - [OpenTide](https://opentide.io) - Crowd sourced tidal data, with SignalK plugin.
 - [OpenWaters](https://openwaters.io) - Open source nautical web map tiles: [Seamap](https://openwaters.io/charts/seamap), a chart style rendered weekly from OpenStreetMap seamarks, [AISCast](https://openwaters.io/ais/), [Sky Almanac](https://openwaters.io/sky/), [CrowdDepth](https://openwaters.io/bathymetry/crowd-depth/) and [Seascape](https://openwaters.io/charts/seascape), global bathymetry merged from GEBCO and regional open sources. Plus tide predictions.
 - [Performance Polars](https://signalk-datalab.rhizomatics.org.uk/notebooks/try-performance-polars/) - Live notebook for displaying and comparing performance polars.
-- [S-100](https://iho.int/en/s-100-universal-hydrographic-data-model) - Universal hydrographic data model, from the IHO (International Hydrographic Organization).
 - [Sea Distance Calculator](https://seadistancecalculator.com) - Port-to-port distance estimates in nautical miles and passage times at a chosen speed in knots. Free, runs in browser.
 
 <!-- --8<-- [end:charts] -->
@@ -304,6 +303,7 @@ Lots more libraries and tools can be found on PyPI, for example [NMEA](https://p
 - [NMEA2000](https://en.wikipedia.org/wiki/NMEA_2000) - CAN Bus based wiring with proprietary information protocol. Also known as N2K. Open source reverse engineered documentation by [canboat](https://canboat.github.io/canboat/canboat.html).
 - [NMEA OneNet](https://www.nmea.org/nmea-onenet.html) - IPv6 Ethernet based wiring with proprietary information protocol, using M12 and RJ45 connectors.
 - [NMEA over IP](https://opencpn.org/wiki/dokuwiki/doku.php?id=opencpn:manual_basic:set_options:connections:advanced) - Informal standard (with a formal IANA port assigned, `10110`) using TCP or UDP provided by several vendor and open source products, and consumed by Navionics, AngelNav, SavvyNavvy and more.
+- [S-100](https://iho.int/en/s-100-universal-hydrographic-data-model) - Universal hydrographic data model, from the IHO (International Hydrographic Organization).
 
 ### Open Source
 
