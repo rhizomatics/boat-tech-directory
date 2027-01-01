@@ -1,4 +1,4 @@
-ce<!--lint disable awesome-git-repo-age-->
+<!--lint disable awesome-git-repo-age-->
 # Boat Tech Directory
 [![boat tech directory](https://boat-tech-directory.rhizomatics.org.uk/images/badge.svg)](https://boat-tech-directory.rhizomatics.org.uk) <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0<img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"></a> [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re)
 
@@ -31,7 +31,7 @@ This directory is presented as best endeavours, by sailors for sailors. It has a
 
 ### Make Changes
 
-Changes welcome! [Making Changes](making_changes.md) explains how to suggest a link, report a link, or make a bigger change.
+Changes welcome! Use the [Suggest a Listing form](https://github.com/rhizomatics/boat-tech-directory/issues/new?template=suggest-a-listing.yml) to add something, or see [Making Changes](contributing.md) to report a broken link or make a bigger change.
 
 <!-- --8<-- [start:social] -->
 ## Social

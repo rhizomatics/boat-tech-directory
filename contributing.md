@@ -18,7 +18,7 @@ You can also add or change anything on the page using a GitHub **Pull Request**.
 
 Please ensure it meets these guidelines, and your change be live within hours.
 
-- Use the line format: `* [name](url) - Description.`
+- Use the line format: `- [name](url) - Description.`
 - Sort alphabetically inside the categories.
 - New categories or improvements to the existing categorization are welcome.
 - Check your spelling and grammar.

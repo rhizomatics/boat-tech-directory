@@ -20,6 +20,12 @@ npm install @rhizomatics/signalk-boat-tech-directory-plugin
 
 (run from the server's SignalK data directory, e.g. `~/.signalk`), then restart the server.
 
+## Updating
+
+The directory is a copy taken when the plugin was built. A new version is released each month, with the
+latest listings and SignalK plugin pages: update it from the **Appstore** in the SignalK Admin UI, as you would any
+other plugin. The home page shows the date and time the copy was built.
+
 ## Removal
 
 Uninstall from the SignalK Admin UI. There is no additional data or configuration to remove.
@@ -30,4 +36,4 @@ See [Making Changes](https://boat-tech-directory.rhizomatics.org.uk/making_chang
 
 ## Techie Stuff
 
-The main list is in a format known as an `awesome-list`, formatted as a single `README.md`. A build process turns this into a more navigable and less techie web site using *Astro Starlight*, and then packaged as a npm plugin to offer as a SignalK offline webapp. Links are automatically validated as part of the build.
+The main list is in a format known as an `awesome-list`, formatted as a single `README.md`. A build process turns this into a more navigable and less techie web site using *Astro Starlight*, and then packaged as a npm plugin to offer as a SignalK offline webapp. Links within the directory are checked on every release; links to other sites are checked from time to time, so tell us if you find a broken one.
