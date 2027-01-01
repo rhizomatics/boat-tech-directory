@@ -1,3 +1,10 @@
+# [v1.3.6]
+- Monthly release: SignalK plugin listings refreshed
+- Links added
+- Medals for SignalK plugins by registry score, with warnings for low scores and critical vulnerabilities
+- What's Hot shows new SignalK server releases
+- Monthly round-up by email in the Boat Tech Projects newsletter
+
 # [v1.3.5]
 - Monthly release: SignalK plugin listings refreshed
 
