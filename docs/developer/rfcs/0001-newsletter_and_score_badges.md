@@ -2,7 +2,7 @@
 
 | Raised | Status | Closed | Implementation |
 |---|---|---|---|
-| 2026-12-26 | Ready for Review | | |
+| 2026-12-26 | Implemented | 2026-12-26 | [#94](https://github.com/rhizomatics/boat-tech-directory/pull/94) |
 
 ## Summary
 
