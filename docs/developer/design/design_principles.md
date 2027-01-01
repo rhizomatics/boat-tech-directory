@@ -24,6 +24,7 @@ published as a site and a SignalK webapp from the same list.
 - Major changes are planned as RFCs in `docs/developer/rfcs/` ([design policy](https://hq.rhizomatics.org.uk/policies/design/)). They're
   listed with every other Rhizomatics product's on the [HQ RFCs page](https://hq.rhizomatics.org.uk/rfcs/).
 - Expected work, large and small, goes in a `roadmap.md` next to this file.
-- Releases of the site and webapp follow the [release policy](https://hq.rhizomatics.org.uk/policies/release/): semantic versions, immutable, built and published by
+- The site is published on every merge, with no versions: What's New and its RSS feed say what changed.
+- Releases of the SignalK plugin follow the [release policy](https://hq.rhizomatics.org.uk/policies/release/): semantic versions, immutable, built and published by
   GitHub Actions.
 - Everything else follows the [project standards](https://hq.rhizomatics.org.uk/policies/project_standards/) shared by all Rhizomatics repos.

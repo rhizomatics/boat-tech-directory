@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": ["public/**", "node_modules/**", "CHANGELOG.md", "package-lock.json", "*.min.js"],
+  "printWidth": 120
+}

@@ -114,7 +114,8 @@ describe("built site", { skip: !existsSync(publicDir) && "public/ not built: run
   });
 
   test("pages load no scripts, styles, fonts or images from the internet", () => {
-    const remote = /<(?:script|img|iframe|source)\b[^>]*\ssrc="(?:https?:)?\/\/[^"]*"|<link\b(?=[^>]*\srel="(?:stylesheet|preload|modulepreload|icon)")[^>]*\shref="(?:https?:)?\/\/[^"]*"/gi;
+    const remote =
+      /<(?:script|img|iframe|source)\b[^>]*\ssrc="(?:https?:)?\/\/[^"]*"|<link\b(?=[^>]*\srel="(?:stylesheet|preload|modulepreload|icon)")[^>]*\shref="(?:https?:)?\/\/[^"]*"/gi;
     // The contributing page shows the badge from its live URL, as other sites are to copy it
     const allowed = ["https://boat-tech-directory.rhizomatics.org.uk/images/badge.svg"];
     const found = htmlFiles.flatMap((file) =>
@@ -136,6 +137,9 @@ describe("built site", { skip: !existsSync(publicDir) && "public/ not built: run
       assert.ok(paths.includes(path), `${path} missing from the package`);
     }
     const allowed = /^(?:public\/|assets\/|package\.json$|README\.md$|CHANGELOG\.md$|LICENSE$)/;
-    assert.deepEqual(paths.filter((p) => !allowed.test(p)), []);
+    assert.deepEqual(
+      paths.filter((p) => !allowed.test(p)),
+      [],
+    );
   });
 });

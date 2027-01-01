@@ -58,11 +58,17 @@ jobs:
 
       # The webapp's content is the SignalK-targeted build of the Astro site
       # (site/ -> site/dist-signalk -> signalk-webapp/public), so the site's
-      # dependencies and checks stand in for the plugins' lint/fmt/test.
+      # dependencies and tests stand in for the plugin's own tests.
       - run: npm ci --ignore-scripts
         working-directory: site
       - run: npm test
         working-directory: site
+      - name: Lint the SignalK plugin and check its format
+        working-directory: signalk-webapp
+        run: |
+          npm ci --ignore-scripts
+          npm run lint
+          npm run fmt:check
 
   github-release:
     needs: check

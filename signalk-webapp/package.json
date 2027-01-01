@@ -3,19 +3,18 @@
   "version": "1.3.6",
   "description": "Offline curated directory of marine electronics, NMEA, SignalK, OpenCPN and other open source projects, vendors, blogs and forums.",
   "keywords": [
-    "signalk-webapp",
-    "signalk-category-utility",
     "awesomelist",
-    "signalk",
-    "nmea",
-    "marine",
     "boating",
-    "n2k",
-    "nmea",
     "catalog",
     "catalogue",
+    "directory",
+    "marine",
+    "n2k",
+    "nmea",
     "sailing",
-    "directory"
+    "signalk",
+    "signalk-category-utility",
+    "signalk-webapp"
   ],
   "homepage": "https://boat-tech-directory.rhizomatics.org.uk",
   "bugs": {
@@ -34,17 +33,25 @@
   ],
   "scripts": {
     "build": "npm --prefix ../site run build:signalk && node scripts/copy-public.mjs",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint",
     "prepublishOnly": "npm run build",
     "test": "node --test \"test/*.test.mjs\""
   },
+  "devDependencies": {
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0"
+  },
   "engines": {
-    "node": ">=18"
+    "node": ">=22",
+    "signalk-server": ">=2.29.0"
   },
   "signalk": {
     "displayName": "Boat Tech Directory",
     "appIcon": "images/logo.jpg",
     "screenshots": [
-      "assets/screenshots/home_page.png"
+      "assets/screenshots/open_source_projects.png"
     ]
   }
 }
