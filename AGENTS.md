@@ -38,8 +38,9 @@ There's no `package.json` at the root: run npm in `site/` (the web site) or `sig
 [BUILD.md](BUILD.md) has the whole build.
 
 - Install: `npm ci` in `site/` and `signalk-webapp/`
-- Run the tests: `npm test` in `site/`; in `signalk-webapp/`, `npm run build && npm test`, as its tests check the built site
-- Build: `npm run build` in `site/` (the site, into `site/dist/`) or `signalk-webapp/` (the webapp, into `public/`)
+- Run the tests: `npm test` in `site/`; in `signalk-webapp/`, `npm run build:webapp && npm test`, as its tests check the built site
+- Build: `npm run build` in `site/` (the site, into `site/dist/`), `npm run build:webapp` in `signalk-webapp/` (into `public/`).
+  Not `build` there: the SignalK plugin registry would run it, without a network, and mark the tests as not runnable
 - Lint: `npx awesome-lint README.md` at the root, and `npm run lint` and `npm run fmt:check` in `signalk-webapp/`, as CI does.
   `site/` has no `lint` or `fmt` scripts, and nothing has coverage scripts.
 - Preview the site: `mise run site-preview`

@@ -1,0 +1,119 @@
+# Builds and tests the SignalK plugin (signalk-webapp/), then installs the package in the oldest and latest supported
+# SignalK servers and checks they serve it (policies/signalk_versions.md in rhizomatics/hq).
+#
+# It doesn't call SignalK's shared plugin-ci.yml, as the other plugins do: that fails any package that isn't a server
+# plugin (the signalk-node-server-plugin keyword and an entry point), and this is a webapp only.
+name: SignalK Plugin CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Nothing by default; each job grants only what it needs (OpenSSF Scorecard Token-Permissions).
+permissions: {}
+
+# A newer push to a pull request cancels the run it supersedes. Other runs get a group of their own, so
+# they never cancel each other (one release run can call several of these workflows).
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('signalk-ci-pr-{0}', github.event.pull_request.number) || format('signalk-ci-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history: the webapp's What's New is built from it
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: site
+      - run: npm run build:webapp
+        working-directory: signalk-webapp
+        env:
+          # Reads the SignalK server's releases (site/scripts/build-signalk-server.mjs)
+          GH_TOKEN: ${{ github.token }}
+      - run: npm test
+        working-directory: signalk-webapp
+      - name: Pack the plugin, as it's published
+        working-directory: signalk-webapp
+        run: |
+          mkdir -p "$RUNNER_TEMP/package"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/package"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signalk-plugin
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  server:
+    name: SignalK ${{ matrix.server }} / Node ${{ matrix.node }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported server, which is the engines.signalk-server floor in signalk-webapp/package.json, on
+          # its minimum Node. Move both together.
+          - server: "2.29.0"
+            node: "22"
+          - server: latest
+            node: "24"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signalk-plugin
+          path: ${{ runner.temp }}/package
+      - name: Install the server, with the plugin in it
+        env:
+          SERVER: ${{ matrix.server }}
+        run: |
+          mkdir "$RUNNER_TEMP/signalk"
+          cd "$RUNNER_TEMP/signalk"
+          echo '{"name":"signalk-test","version":"1.0.0","private":true}' > package.json
+          # engine-strict: a package whose minimums rule this server's Node out fails here
+          npm install --engine-strict --no-audit --no-fund --ignore-scripts "signalk-server@$SERVER" "$RUNNER_TEMP"/package/*.tgz
+      - name: Check the server serves the plugin
+        working-directory: signalk-webapp
+        run: |
+          log="$RUNNER_TEMP/signalk.log"
+          (cd "$RUNNER_TEMP/signalk" && PORT=3000 exec npx --no-install signalk-server -c "$PWD") > "$log" 2>&1 &
+          npm run test:integration || { tail -n 50 "$log"; exit 1; }
+
+  # Green only when every job succeeded: a cancelled or skipped one isn't a pass.
+  ci-ok:
+    name: CI OK
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [build, server]
+    steps:
+      - name: Require every job to have succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null \
+            || { echo "::error::Not all CI jobs succeeded"; exit 1; }

@@ -60,7 +60,7 @@ jobs:
           npm run fmt:check
       # The webapp as release.yml will build it. Its version and changelog aren't set yet (the next
       # job does that), so that one test waits for release.yml.
-      - run: npm run build
+      - run: npm run build:webapp
         working-directory: signalk-webapp
         env:
           # Reads the SignalK server's releases (site/scripts/build-signalk-server.mjs)
