@@ -180,7 +180,7 @@ The plugin is released automatically each month, so its offline copy of the dire
 
 1. runs the site's tests on `main`
 2. bumps the patch version in `signalk-webapp/package.json` (and `package-lock.json`), unless that version isn't tagged yet, in which case it releases it as it is
-3. writes the version's section in `signalk-webapp/CHANGELOG.md`, unless there already is one: "Monthly release", "Links added" if `README.md` changed, and each `Site-News:` and `Security:` trailer since the last release
+3. writes the version's section in `signalk-webapp/CHANGELOG.md`, unless there already is one, under the [HQ docs policy](https://hq.rhizomatics.org.uk/policies/docs/)'s headings: each `Site-News:` trailer since the last release under Enhancements, each `Security:` trailer under Security, and "Monthly release", with "Links added" if `README.md` changed, under Other changes
 4. commits to `main` as `github-actions[bot]`, pushes the `v<version>` tag, and starts `release.yml` on it
 
 To release by hand instead, between months or with your own notes: set the version in `signalk-webapp/package.json`, add its `CHANGELOG.md` section, merge, then push the tag (`git tag v1.2.3 && git push origin v1.2.3`).

@@ -107,22 +107,34 @@ jobs:
             exit 0
           fi
           last="$(git describe --tags --abbrev=0 --match 'v[0-9]*')"
+          # The values of a commit trailer since the last release, as a list, without a backfill date
+          trailers() {
+            git log "$last..HEAD" --format="%(trailers:key=$1,valueonly,separator=%x0A)" \
+              | sed -E '/^[[:space:]]*$/d; s/^[0-9]{4}-[0-9]{2}-[0-9]{2} +//; s/^/- /'
+          }
+          # Site news (BUILD.md, build-whats-new)
+          news="$(trailers Site-News)"
+          security="$(trailers Security)"
+          # Sections and their order are from policies/docs.md in rhizomatics/hq; empty ones are left out
           {
-            echo "# [$TAG]"
+            printf '# [%s]\n\n' "$TAG"
+            if [ -n "$news" ]; then
+              printf '## ✨ Enhancements\n\n%s\n\n' "$news"
+            fi
+            if [ -n "$security" ]; then
+              printf '## 🔒 Security\n\n%s\n\n' "$security"
+            fi
+            printf '## 📝 Other changes\n\n'
             echo "- Monthly release: SignalK plugin listings refreshed"
             if ! git diff --quiet "$last" HEAD -- ../README.md; then
               echo "- Links added"
             fi
-            # Site news from the commits' trailers (BUILD.md, build-whats-new), without a backfill date
-            git log "$last..HEAD" --format='%(trailers:key=Site-News,valueonly,separator=%x0A)' \
-              | sed -E '/^[[:space:]]*$/d; s/^[0-9]{4}-[0-9]{2}-[0-9]{2} +//; s/^/- /'
-            git log "$last..HEAD" --format='%(trailers:key=Security,valueonly,separator=%x0A)' \
-              | sed -E '/^[[:space:]]*$/d; s/^[0-9]{4}-[0-9]{2}-[0-9]{2} +//; s/^/- Security fix: /'
             echo
-            cat CHANGELOG.md
-          } > CHANGELOG.new
+          } > SECTION.md
+          cat SECTION.md
+          cat SECTION.md CHANGELOG.md > CHANGELOG.new
           mv CHANGELOG.new CHANGELOG.md
-          sed -n '1,/^$/p' CHANGELOG.md
+          rm SECTION.md
 
       - name: Commit, tag and push
         env:
