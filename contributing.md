@@ -38,6 +38,8 @@ Web pages that can only be read or printed, such as local tide tables, won't be 
 
 Calculators and lookup tools for boats, such as passage distances or hull numbers, are fine without any of these.
 
+Data standards, such as S-100, go under Standards and Protocols, and datasets that use them go here.
+
 There are many tide apps, so they may get their own section or tighter criteria in future. A section for location-specific data may be added too.
 
 ## Show a Badge
